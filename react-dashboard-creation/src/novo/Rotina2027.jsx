@@ -146,7 +146,7 @@ export function AvisosRotina({ th, onIrPara }) {
       {popover && (
         <div onClick={() => setPopover(false)} style={{ position: "fixed", inset: 0, zIndex: 240 }}>
           <div onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Rotina do dia"
-            style={{ position: "fixed", top: 84, left: 240, width: 380, maxHeight: "75vh", overflowY: "auto", padding: 18, boxSizing: "border-box", borderRadius: 16, background: th.surface, border: `1px solid ${th.border2 || th.border}`, boxShadow: "0 18px 40px rgba(0,0,0,0.45)", display: "flex", flexDirection: "column", gap: 8, color: th.text }}>
+            style={{ position: "fixed", ...(window.innerWidth <= 760 ? { left: 10, right: 10, bottom: 84 } : { top: 84, left: 240, width: 380 }), maxHeight: "75vh", overflowY: "auto", padding: 18, boxSizing: "border-box", borderRadius: 16, background: th.surface, border: `1px solid ${th.border2 || th.border}`, boxShadow: "0 18px 40px rgba(0,0,0,0.45)", display: "flex", flexDirection: "column", gap: 8, color: th.text }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
               <strong style={{ fontSize: 15 }}>Rotina do dia</strong>
               <span style={{ fontFamily: "'JetBrains Mono', monospace", color: th.accent }}>{r.feitos}/{r.total}</span>

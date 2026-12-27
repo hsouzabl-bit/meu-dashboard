@@ -69,3 +69,16 @@ export const inputStyle = (th) => ({
   minHeight: 42, padding: "0 12px", borderRadius: 10, border: `1px solid ${th.border2 || th.border}`, background: th.bg, color: th.text,
   fontSize: 15, fontFamily: "inherit", boxSizing: "border-box", width: "100%",
 });
+
+// Tela de celular (até 760px de largura)
+import { useEffect as _useEffect, useState as _useState } from "react";
+export function useMobile() {
+  const q = "(max-width: 760px)";
+  const [m, setM] = _useState(() => typeof window !== "undefined" && window.matchMedia(q).matches);
+  _useEffect(() => {
+    const mq = window.matchMedia(q); const f = (e) => setM(e.matches);
+    mq.addEventListener ? mq.addEventListener("change", f) : mq.addListener(f);
+    return () => { mq.removeEventListener ? mq.removeEventListener("change", f) : mq.removeListener(f); };
+  }, []);
+  return m;
+}

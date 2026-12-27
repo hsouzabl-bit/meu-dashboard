@@ -46,7 +46,7 @@ export default function Plano2027({ th }) {
   const c = cores(th);
   const [aba, setAba] = useState("Objetivos");
   const [setup, setSetup] = useState(null);
-  const grade = { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))", gap: 16 };
+  const grade = { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(340px, 100%), 1fr))", gap: 16 };
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 18, color: th.text }}>
@@ -155,7 +155,7 @@ export default function Plano2027({ th }) {
       {aba === "Setups" && (
         <>
           <P th={th}>Todo setup segue o mesmo formato: regras (obrigatórias), contexto ruim (peso contra), saída antecipada e 4 filtros, com crivo de 2 de 4. Clique num setup para abrir.</P>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 12 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(240px, 100%), 1fr))", gap: 12 }}>
             {SETUPS.map((s, i) => (
               <button key={s.nome} onClick={() => setSetup(s)} style={{ textAlign: "left", padding: 18, borderRadius: 14, border: `1px solid ${th.border}`, background: th.cardBg || th.surface, color: th.text, cursor: "pointer", fontFamily: "inherit", display: "flex", flexDirection: "column", gap: 6 }}>
                 <span style={{ fontSize: 12, fontWeight: 800, color: th.accent }}>{String(i + 1).padStart(2, "0")}</span>

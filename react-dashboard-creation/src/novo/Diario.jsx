@@ -101,7 +101,7 @@ export default function Diario({ th }) {
         </div>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 10 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(150px, 100%), 1fr))", gap: 10 }}>
         <Kpi th={th} rot="R" valor={fmtR(res.r)} cor={corDe(res.r, c, th)} sub={`${res.n} trade${res.n === 1 ? "" : "s"}`} />
         {conta !== "Replay" && <Kpi th={th} rot={contaFin ? `Resultado ${contaFin}` : "Resultado total"} valor={fmtReais(res.reais)} cor={corDe(res.reais, c, th)} sub="todas as contas somadas" subOculto={!!contaFin} />}
         <Kpi th={th} rot="Acerto" valor={res.n ? Math.round(res.acerto * 100) + "%" : "—"} sub={`${res.ganhos}G · ${res.perdas}L · ${res.zeros} 0x0`} />
@@ -201,7 +201,7 @@ export function PainelTrade({ th, c, t, onEditar }) {
   const setup = SETUPS.find((s) => s.nome === t.setup);
   const linha = (rot, val) => val ? <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5 }}><span style={{ color: th.textMuted, fontWeight: 700 }}>{rot}: </span>{val}</p> : null;
   return (
-    <div style={{ padding: "4px 18px 18px", background: th.resumeBg, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 16 }}>
+    <div style={{ padding: "4px 18px 18px", background: th.resumeBg, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(300px, 100%), 1fr))", gap: 16 }}>
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         {linha("Stop · alvo · resultado", `${t.stopPts ?? "—"} · ${t.alvoPts ?? "—"} · ${t.resultadoPts ?? "—"} pts`)}
         {linha("MEN · MEP", t.men !== null || t.mep !== null ? `${t.men ?? "—"} · ${t.mep ?? "—"} pts` : "")}

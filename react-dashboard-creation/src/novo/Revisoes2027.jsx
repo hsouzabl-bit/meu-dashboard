@@ -6,7 +6,7 @@ import { linhaDia } from "./Rotina2027";
 import { rDoTrade, reaisDoTrade, resumo, contasDoDia, furiaDoDia, rotinaDoDia, falhasChecklist, semanaDe, tomPrecisao, tradesAoVivo } from "./calculos2027";
 import { PainelTrade } from "./Diario";
 import RegistroTrade from "./RegistroTrade";
-import { cores, MONO, fmtR, fmtReais, corDe, Card, Rotulo, Pilula, Selo, corDaTag, inputStyle } from "./ui2027";
+import { cores, MONO, fmtR, fmtReais, corDe, Card, Rotulo, Pilula, Selo, corDaTag, inputStyle, useMobile } from "./ui2027";
 
 const DIAS_CURTOS = ["SEG", "TER", "QUA", "QUI", "SEX"];
 const PERGUNTAS = [
@@ -22,6 +22,7 @@ function linhaSemana(dados, inicio) {
 
 export default function Revisoes2027({ th }) {
   const c = cores(th);
+  const mobile = useMobile();
   const { dados } = useDados2027();
   const [mesRef, setMesRef] = useState(() => hojeISO().slice(0, 7));
   const [dia, setDia] = useState(null);
@@ -82,12 +83,12 @@ export default function Revisoes2027({ th }) {
         </div>
       </div>
 
-      <Card th={th} style={{ padding: 16, overflowX: "auto" }}>
-        <div style={{ minWidth: 820, display: "grid", gridTemplateColumns: "repeat(5, minmax(0,1fr)) 10px minmax(0,1.3fr)", gap: 8 }}>
-          {DIAS_CURTOS.map((d) => <Rotulo key={d} th={th} style={{ padding: "4px 6px" }}>{d}</Rotulo>)}<span />
-          <Rotulo th={th} style={{ padding: "4px 6px", color: th.accent }}>Semana</Rotulo>
+      <Card th={th} style={{ padding: mobile ? 8 : 16, overflowX: "auto" }}>
+        <div style={{ minWidth: mobile ? 0 : 820, display: "grid", gridTemplateColumns: mobile ? "repeat(5, minmax(0,1fr)) minmax(0,1.15fr)" : "repeat(5, minmax(0,1fr)) 10px minmax(0,1.3fr)", gap: mobile ? 4 : 8 }}>
+          {DIAS_CURTOS.map((d) => <Rotulo key={d} th={th} style={{ padding: "4px 6px" }}>{d}</Rotulo>)}{!mobile && <span />}
+          <Rotulo th={th} style={{ padding: "4px 6px", color: th.accent }}>{mobile ? "Sem." : "Semana"}</Rotulo>
           {semInfo.map((s) => (
-            <SemanaLinha key={s.inicio} th={th} c={c} s={s} infoDia={infoDia} tint={tint} onDia={setDia} onSemana={() => setSemana(s.inicio)} />
+            <SemanaLinha key={s.inicio} th={th} c={c} s={s} infoDia={infoDia} tint={tint} onDia={setDia} onSemana={() => setSemana(s.inicio)} mobile={mobile} />
           ))}
         </div>
       </Card>
@@ -123,8 +124,8 @@ const Mini = ({ th, rot, v, cor }) => (
   </div>
 );
 
-function SemanaLinha({ th, c, s, infoDia, tint, onDia, onSemana }) {
-  const base = { textAlign: "left", minHeight: 74, padding: "10px 12px", borderRadius: 12, display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 8, color: th.text, fontFamily: "inherit" };
+function SemanaLinha({ th, c, s, infoDia, tint, onDia, onSemana, mobile }) {
+  const base = { textAlign: "left", minHeight: mobile ? 58 : 74, padding: mobile ? "6px 5px" : "10px 12px", borderRadius: mobile ? 8 : 12, overflow: "hidden", display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 8, color: th.text, fontFamily: "inherit" };
   const status = s.revisada ? ["revisada", c.posBg, c.pos] : s.terminou ? ["revisar", c.ambBg, c.amb] : s.comecou ? ["aberta", th.resumeBg, th.textMuted] : ["", "transparent", th.textMuted];
   return (
     <>
@@ -136,24 +137,24 @@ function SemanaLinha({ th, c, s, infoDia, tint, onDia, onSemana }) {
           <button key={d} onClick={() => onDia(d)} style={{ ...base, background: bg, border: `1px solid ${bd}`, cursor: "pointer" }}>
             <span style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
               <span style={{ fontSize: 14, fontWeight: 700 }}>{Number(d.slice(8))}</span>
-              <span style={{ fontFamily: MONO, fontSize: 17, fontWeight: 700, color: i.r.n ? corDe(i.r.r, c, th) : th.textMuted }}>{i.r.n ? fmtR(i.r.r) : "—"}</span>
+              <span style={{ fontFamily: MONO, fontSize: mobile ? 12 : 17, fontWeight: 700, color: i.r.n ? corDe(i.r.r, c, th) : th.textMuted }}>{i.r.n ? fmtR(i.r.r) : "—"}</span>
             </span>
-            <span style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: th.textMuted }}>
-              <span>{i.r.n ? `${i.ts.reduce((a, t) => a + (t.precisao || 0), 0)}/${5 * i.r.n}` : "sem trade"}</span>
+            <span style={{ display: "flex", justifyContent: "space-between", fontSize: mobile ? 10 : 12, color: th.textMuted }}>
+              <span>{i.r.n ? `${i.ts.reduce((a, t) => a + (t.precisao || 0), 0)}/${5 * i.r.n}` : mobile ? "" : "sem trade"}</span>
               <span style={{ color: c.pos, fontWeight: 800 }}>{i.revisado ? "✎" : ""}</span>
             </span>
           </button>
         );
       })}
-      <span />
+      {!mobile && <span />}
       <button onClick={onSemana} disabled={!s.comecou} style={{ ...base, background: th.navActiveBg || th.resumeBg, border: `1px solid ${s.terminou && !s.revisada ? c.amb + "77" : th.border2 || th.border}`, cursor: s.comecou ? "pointer" : "default", opacity: s.comecou ? 1 : 0.5 }}>
         <span style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-          <span style={{ fontSize: 13, fontWeight: 800 }}>{fmtDataCurta(s.inicio)}–{fmtDataCurta(somaDias(s.inicio, 4))}</span>
-          <span style={{ fontFamily: MONO, fontSize: 17, fontWeight: 700, color: corDe(s.r.r, c, th) }}>{s.r.n ? fmtR(s.r.r) : "—"}</span>
+          {!mobile && <span style={{ fontSize: 13, fontWeight: 800 }}>{fmtDataCurta(s.inicio)}–{fmtDataCurta(somaDias(s.inicio, 4))}</span>}
+          <span style={{ fontFamily: MONO, fontSize: mobile ? 12 : 17, fontWeight: 700, color: corDe(s.r.r, c, th) }}>{s.r.n ? fmtR(s.r.r) : "—"}</span>
         </span>
-        <span style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 12, color: th.textMuted }}>
-          <span>{s.r.precisao === null ? "sem trades" : `prec. ${Math.round(s.r.precisao * 100)}%`}</span>
-          {status[0] && <Selo texto={status[0]} cor={status[2]} fundo={status[1]} />}
+        <span style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 12, color: th.textMuted, flexWrap: "wrap", gap: 2 }}>
+          {!mobile && <span>{s.r.precisao === null ? "sem trades" : `prec. ${Math.round(s.r.precisao * 100)}%`}</span>}
+          {status[0] && <Selo texto={mobile ? (status[0] === "revisada" ? "✓" : status[0] === "revisar" ? "!" : "…") : status[0]} cor={status[2]} fundo={status[1]} />}
         </span>
       </button>
     </>
@@ -295,7 +296,7 @@ function RevisaoSemana({ th, c, dados, inicio, onVoltar, onAbrirDia, diaAberto, 
         <Selo texto={revisada ? "Revisada" : "Revisão pendente"} cor={revisada ? c.pos : c.amb} fundo={revisada ? c.posBg : c.ambBg} style={{ fontSize: 13, padding: "8px 14px" }} />
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 10 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(150px, 100%), 1fr))", gap: 10 }}>
         {[
           ["R da semana", fmtR(r.r), `${r.n} trades · ${r.ganhos}G ${r.perdas}L ${r.zeros} 0x0`, corDe(r.r, c, th)],
           ["Precisão", r.precisao === null ? "—" : Math.round(r.precisao * 100) + "%", "meta ≥ 90%", r.precisao === null ? th.text : r.precisao >= 0.9 ? c.pos : c.amb],
@@ -323,7 +324,7 @@ function RevisaoSemana({ th, c, dados, inicio, onVoltar, onAbrirDia, diaAberto, 
         })}
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))", gap: 16 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(340px, 100%), 1fr))", gap: 16 }}>
         <Card th={th} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <strong style={{ fontSize: 16 }}>Onde a execução falhou</strong>
           <span style={{ fontSize: 13, color: th.textMuted }}>Itens do checklist que falharam nos {r.n} trades da semana</span>
@@ -349,7 +350,7 @@ function RevisaoSemana({ th, c, dados, inicio, onVoltar, onAbrirDia, diaAberto, 
         </Card>
       </div>
 
-      <Card th={th} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))", gap: 16 }}>
+      <Card th={th} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(340px, 100%), 1fr))", gap: 16 }}>
         {PERGUNTAS.map(([k, p]) => (
           <label key={k} style={{ display: "flex", flexDirection: "column", gap: 8, fontSize: 14, fontWeight: 700 }}>{p}
             <textarea rows={4} value={form[k] || ""} placeholder={k === "q4" ? "Vai para Melhorias e possíveis ajustes, decididas no fim do mês ou do trimestre" : "Escreva aqui…"} onChange={(e) => setF({ ...form, [k]: e.target.value })} style={{ ...inputStyle(th), padding: 12, lineHeight: 1.5, resize: "vertical", fontWeight: 400 }} />

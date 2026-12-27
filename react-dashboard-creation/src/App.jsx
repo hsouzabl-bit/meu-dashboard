@@ -165,6 +165,14 @@ export default function App(){
   const [loadingRevisoes, setLoadingRevisoes] = useState(true);
 
   const [activeNav,setActiveNav] = useState("Hoje");
+  const [mobile,setMobile] = useState(()=> typeof window!=="undefined" && window.matchMedia("(max-width: 760px)").matches);
+  const [maisAberto,setMaisAberto] = useState(false);
+  useEffect(()=>{
+    const mq = window.matchMedia("(max-width: 760px)");
+    const f = (e)=>setMobile(e.matches);
+    mq.addEventListener ? mq.addEventListener("change",f) : mq.addListener(f);
+    return ()=>{ mq.removeEventListener ? mq.removeEventListener("change",f) : mq.removeListener(f); };
+  },[]);
   const [legadoSub,setLegadoSub] = useState(()=>{ try{ return localStorage.getItem("legado_sub")||"Dashboard"; }catch{ return "Dashboard"; } });
 
   const [temaId,setTemaId] = useState(()=>{
@@ -703,7 +711,7 @@ const topNav = [
   ];
 
   const renderMain = () => {
-    const caixa = (el) => <div style={{flex:1,minWidth:0,overflowY:"auto",padding:"24px 28px 60px",boxSizing:"border-box"}}>{el}</div>;
+    const caixa = (el) => <div style={{flex:1,minWidth:0,overflowY:"auto",padding:mobile?"6px 0 24px":"24px 28px 60px",boxSizing:"border-box"}}>{el}</div>;
     if(activeNav === "Hoje") return caixa(<Hoje th={th} onIrPara={setActiveNav}/>);
     if(activeNav === "Dashboard") return caixa(<Dashboard2027 th={th}/>);
     if(activeNav === "Plano") return caixa(<Plano2027 th={th}/>);
@@ -1900,7 +1908,7 @@ const topNav = [
   };
 
   return(
-    <div style={{background:th.bg,minHeight:"100vh",padding:"22px 26px",fontFamily:"'Plus Jakarta Sans','Inter',sans-serif",transition:"background 0.3s"}}>
+    <div style={{background:th.bg,minHeight:"100vh",padding:mobile?"12px 12px 92px":"22px 26px",fontFamily:"'Plus Jakarta Sans','Inter',sans-serif",transition:"background 0.3s",overflowX:"hidden"}}>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
         @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
@@ -1908,7 +1916,7 @@ const topNav = [
       `}</style>
 
       {/* TOP FLOATING PILL NAV */}
-      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:18}}>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:mobile?8:18}}>
         <div style={{display:"flex",alignItems:"center",gap:10}}>
           <div style={{width:36,height:36,borderRadius:"50%",background:th.surface,border:`1px solid ${th.border}`,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>
             <Ico.Growth c={ACCENT_ATUAL} s={19}/>
@@ -1916,7 +1924,7 @@ const topNav = [
           <span style={{fontWeight:700,fontSize:14,color:th.text}}>Evolução Diária</span>
         </div>
 
-        <nav style={{display:"flex",gap:10}}>
+        {!mobile && <nav style={{display:"flex",gap:10}}>
           {topNav.map(n=>{
             const isActiveTarget = n.target && activeNav===n.target;
             const content=(
@@ -1933,7 +1941,7 @@ const topNav = [
               ? <a key={n.label} href={n.href} target="_blank" rel="noreferrer" style={{textDecoration:"none"}}>{content}</a>
               : <div key={n.label}>{content}</div>;
           })}
-        </nav>
+        </nav>}
 
         <div style={{position:"relative"}}>
           <div onClick={()=>setMenuTemaAberto(v=>!v)} style={{
@@ -1941,7 +1949,7 @@ const topNav = [
             background:th.surface,border:`1px solid ${th.border}`,color:th.textMuted,
             display:"flex",alignItems:"center",gap:8,
           }}>
-            <Ico.Palette s={15} c={ACCENT_ATUAL}/> Temas
+            <Ico.Palette s={15} c={ACCENT_ATUAL}/>{!mobile && " Temas"}
           </div>
           {menuTemaAberto && (
             <>
@@ -1982,7 +1990,7 @@ const topNav = [
             o mouse cresce, pra fora do painel mas dentro da coluna — por isso
             nada cobre o conteúdo nem o desloca. Fixado pela setinha, aí sim o
             painel inteiro abre. */}
-        <div style={{width:MENU_W,flexShrink:0,alignSelf:"stretch"}}>
+        {!mobile && <div style={{width:MENU_W,flexShrink:0,alignSelf:"stretch"}}>
           <aside
             onMouseLeave={()=>setItemHover(null)}
             style={{
@@ -2041,13 +2049,57 @@ const topNav = [
               </div>
             </div>
           </aside>
-        </div>
+        </div>}
 
         <div ref={refConteudo} style={{flex:1,minWidth:0}}>
                   {renderMain()}
                   <AvisosRotina th={th} onIrPara={setActiveNav}/>
         </div>
       </div>
+
+      {mobile && (()=>{
+        const principais = ["Hoje","Dashboard","Diário","Revisões"];
+        const doMais = navItems.filter(i=>!principais.includes(i.label));
+        const ativoNoMais = !principais.includes(activeNav);
+        const btn = (ativo)=>({flex:1,minWidth:0,minHeight:58,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:3,
+          border:"none",background:"transparent",color:ativo?ACCENT_ATUAL:th.textMuted,fontSize:11,fontWeight:ativo?800:600,cursor:"pointer",fontFamily:"inherit",padding:"6px 2px"});
+        return (<>
+          {maisAberto && (
+            <div onClick={()=>setMaisAberto(false)} style={{position:"fixed",inset:0,zIndex:150,background:"rgba(0,0,0,0.5)"}}>
+              <div onClick={e=>e.stopPropagation()} style={{position:"fixed",left:10,right:10,bottom:84,borderRadius:18,background:th.surface,border:`1px solid ${th.border}`,padding:10,display:"flex",flexDirection:"column",gap:4,boxShadow:"0 18px 40px rgba(0,0,0,0.45)"}}>
+                {doMais.map(item=>(
+                  <button key={item.label} onClick={()=>{setActiveNav(item.label);setMaisAberto(false);}} style={{display:"flex",alignItems:"center",gap:12,minHeight:48,padding:"0 14px",borderRadius:12,border:"none",
+                    background:activeNav===item.label?`${ACCENT_ATUAL}1F`:"transparent",color:activeNav===item.label?ACCENT_ATUAL:th.text,fontSize:15,fontWeight:700,cursor:"pointer",fontFamily:"inherit",textAlign:"left"}}>
+                    <span style={{display:"flex",width:20,justifyContent:"center"}}>{item.icon}</span>{item.label}
+                  </button>
+                ))}
+                <div style={{height:1,background:th.border,margin:"6px 4px"}}/>
+                <div style={{display:"flex",flexWrap:"wrap",gap:6,padding:"2px 4px 4px"}}>
+                  {topNav.filter(n=>n.href).map(n=>(
+                    <a key={n.label} href={n.href} target="_blank" rel="noreferrer" style={{padding:"9px 14px",borderRadius:20,fontSize:13,fontWeight:600,background:th.resumeBg||th.bg,border:`1px solid ${th.border}`,color:th.textSub,textDecoration:"none"}}>{n.label}</a>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+          <nav aria-label="Abas" style={{position:"fixed",left:0,right:0,bottom:0,zIndex:160,display:"flex",background:th.surface,borderTop:`1px solid ${th.border}`,padding:"4px 4px calc(4px + env(safe-area-inset-bottom))"}}>
+            {principais.map(lbl=>{
+              const item = navItems.find(i=>i.label===lbl);
+              const ativo = activeNav===lbl;
+              return (
+                <button key={lbl} onClick={()=>{setActiveNav(lbl);setMaisAberto(false);}} aria-current={ativo?"page":undefined} style={btn(ativo)}>
+                  <span style={{position:"relative",display:"flex"}}>{item?.icon}{lbl==="Hoje" && <span style={{position:"absolute",top:-8,left:14}}><SeloRotina th={th}/></span>}</span>
+                  {lbl}
+                </button>
+              );
+            })}
+            <button onClick={()=>setMaisAberto(v=>!v)} aria-expanded={maisAberto} style={btn(ativoNoMais||maisAberto)}>
+              <span style={{display:"flex",fontSize:18,lineHeight:"19px"}}>⋯</span>
+              {ativoNoMais ? activeNav.replace(" 2026","") : "Mais"}
+            </button>
+          </nav>
+        </>);
+      })()}
     </div>
   );
 }

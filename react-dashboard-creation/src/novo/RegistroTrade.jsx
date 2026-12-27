@@ -4,7 +4,7 @@ import {
   cttsPadrao, riscoReais, resultadoReais, calcularTag, calcularChecklist, fatorR,
 } from "./config2027";
 import { salvarTrade, enviarPrint, carregarPrint, comprimirImagem, fmtDataLonga } from "./dados2027";
-import { cores, MONO, fmtR, fmtReais, corDe, Rotulo, Pilula, Selo, corDaTag, inputStyle } from "./ui2027";
+import { cores, MONO, fmtR, fmtReais, corDe, Rotulo, Pilula, Selo, corDaTag, inputStyle, useMobile } from "./ui2027";
 
 function contasDoOnde(onde, contas) {
   if (onde === "REPLAY") return [];
@@ -23,6 +23,7 @@ function novoTrade(data, contas) {
 
 export default function RegistroTrade({ th, contas, trade, dataPadrao, onFechar, onSalvo, todosTrades = [] }) {
   const c = cores(th);
+  const mobile = useMobile();
   const [t, setT] = useState(() => {
     if (!trade) return novoTrade(dataPadrao, contas);
     // contas que não estavam no trade entram desligadas (ctts 0) para poder editar
@@ -120,8 +121,8 @@ export default function RegistroTrade({ th, contas, trade, dataPadrao, onFechar,
     <div role="dialog" aria-modal="true" aria-label="Registrar trade"
       onDragOver={(e) => { e.preventDefault(); setArrastando(true); }} onDragLeave={() => setArrastando(false)}
       onDrop={(e) => { e.preventDefault(); setArrastando(false); usarArquivo(e.dataTransfer.files?.[0]); }}
-      style={{ position: "fixed", inset: 0, zIndex: 280, background: "rgba(0,0,0,0.62)", display: "flex", justifyContent: "center", alignItems: "flex-start", overflowY: "auto", padding: "28px 16px" }}>
-      <div style={{ width: "100%", maxWidth: 1000, background: th.surface, border: `1px solid ${th.border}`, borderRadius: 20, padding: 24, boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 18, color: th.text }}>
+      style={{ position: "fixed", inset: 0, zIndex: 280, background: "rgba(0,0,0,0.62)", display: "flex", justifyContent: "center", alignItems: "flex-start", overflowY: "auto", padding: mobile ? "8px 6px 90px" : "28px 16px" }}>
+      <div style={{ width: "100%", maxWidth: 1000, background: th.surface, border: `1px solid ${th.border}`, borderRadius: mobile ? 16 : 20, padding: mobile ? 14 : 24, boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 18, color: th.text }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, flexWrap: "wrap" }}>
           <div>
             <Rotulo th={th} style={{ color: th.accent }}>{trade ? "Editar trade" : "Registrar trade"}</Rotulo>
@@ -140,7 +141,7 @@ export default function RegistroTrade({ th, contas, trade, dataPadrao, onFechar,
 
         {passo === 1 && (
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: 12 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(130px, 100%), 1fr))", gap: 12 }}>
               {campo("Horário", "hora", { mono: true, props: { type: "time" } })}
               <div style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 13, fontWeight: 700, color: th.textSub, gridColumn: "span 2" }}>
                 Direção
@@ -165,7 +166,7 @@ export default function RegistroTrade({ th, contas, trade, dataPadrao, onFechar,
             </div>
 
             {t.onde !== "REPLAY" && (
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 10 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(210px, 100%), 1fr))", gap: 10 }}>
                 {linhasContas.map((l) => (
                   <div key={l.cfg.conta} style={{ padding: 14, borderRadius: 12, background: l.ativa ? th.resumeBg : th.bg, border: `1px solid ${l.ativa ? th.border2 || th.border : th.border}`, opacity: l.ativa ? 1 : 0.5, display: "flex", flexDirection: "column", gap: 10 }}>
                     <div style={{ display: "flex", justifyContent: "space-between" }}>
@@ -207,7 +208,7 @@ export default function RegistroTrade({ th, contas, trade, dataPadrao, onFechar,
             </div>
 
             {setup && (
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 12 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(300px, 100%), 1fr))", gap: 12 }}>
                 {[["Regras · todas obrigatórias", "regras", setup.regras], ["Filtros · mínimo 2 de 4", "filtros", setup.filtros]].map(([rot, chave, itens]) => {
                   const marcados = (t[chave] || []).filter(Boolean).length;
                   const ok = chave === "regras" ? marcados === itens.length : marcados >= 2;
@@ -242,7 +243,7 @@ export default function RegistroTrade({ th, contas, trade, dataPadrao, onFechar,
               </div>
             </div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 12 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(300px, 100%), 1fr))", gap: 12 }}>
               <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 13, fontWeight: 700, color: th.textSub }}>
                 Descrição
                 <textarea rows={6} value={t.descricao} onChange={(e) => set({ descricao: e.target.value })} style={{ ...inputStyle(th), padding: 12, lineHeight: 1.5, resize: "vertical" }} />
@@ -262,7 +263,7 @@ export default function RegistroTrade({ th, contas, trade, dataPadrao, onFechar,
         )}
 
         {passo === 3 && (
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 16 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(320px, 100%), 1fr))", gap: 16 }}>
             <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
               <div>
                 <Rotulo th={th} style={{ marginBottom: 8 }}>Como saiu</Rotulo>

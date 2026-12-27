@@ -82,7 +82,7 @@ export default function Painel2027({ th }) {
         {["Total", ...(dados?.contas || []).map((k) => k.conta), "Replay"].map((k) => <Pilula key={k} th={th} ativo={conta === k} onClick={() => setConta(k)}>{k}</Pilula>)}
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 10 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(160px, 100%), 1fr))", gap: 10 }}>
         <Kpi th={th} rot="R" v={fmtR(r.r)} cor={metaMes} sub={periodo === "mes" ? "meta 3 a 6R" : `${r.n} trades`} grande />
         <Kpi th={th} rot="Precisão" v={r.precisao === null ? "—" : Math.round(r.precisao * 100) + "%"} cor={r.precisao === null ? th.text : r.precisao >= 0.9 ? c.pos : c.amb} sub="meta ≥ 90%" grande />
         <Kpi th={th} rot="Trades limpos" v={r.n ? Math.round((r.limpos / r.n) * 100) + "%" : "—"} sub={`${r.limpos} de ${r.n}`} grande />
@@ -90,14 +90,14 @@ export default function Painel2027({ th }) {
         <Kpi th={th} rot="Dias de fúria" v={String(furias)} cor={furias ? c.neg : c.pos} sub="meta 0" grande />
         <Kpi th={th} rot="Erros" v={`${r.honestos} · ${r.conscientes}`} cor={r.honestos + r.conscientes ? c.neg : th.text} sub="honestos · conscientes" grande />
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 10 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(160px, 100%), 1fr))", gap: 10 }}>
         <Kpi th={th} rot="Trades" v={String(r.n)} sub={`${r.ganhos}G · ${r.perdas}L · ${r.zeros} 0x0`} />
         <Kpi th={th} rot="Acerto" v={r.n ? Math.round(r.acerto * 100) + "%" : "—"} />
         {conta !== "Replay" && <Kpi th={th} rot={contaFin ? `Resultado ${contaFin}` : "Resultado total"} v={fmtReais(r.reais)} cor={corDe(r.reais, c, th)} />}
         <Kpi th={th} rot="R médio por trade" v={r.n ? fmtR(r.r / r.n) : "—"} cor={corDe(r.r, c, th)} />
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(420px, 1fr))", gap: 16 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(420px, 100%), 1fr))", gap: 16 }}>
         <Card th={th}>
           <Rotulo th={th} style={{ marginBottom: 10 }}>R acumulado</Rotulo>
           {serie.length === 0 ? <Vazio th={th} /> : (
@@ -130,7 +130,7 @@ export default function Painel2027({ th }) {
         </Card>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(400px, 1fr))", gap: 16 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(400px, 100%), 1fr))", gap: 16 }}>
         <Tabela th={th} c={c} titulo="Por setup" linhas={porSetup} />
         <Tabela th={th} c={c} titulo="Por estado emocional" linhas={porEmo} />
         <Tabela th={th} c={c} titulo="Por dia da semana" linhas={porSemana} />

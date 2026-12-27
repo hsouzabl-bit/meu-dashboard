@@ -52,7 +52,7 @@ export default function Habitos2027({ th }) {
         </div>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))", gap: 16, alignItems: "start" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(340px, 100%), 1fr))", gap: 16, alignItems: "start" }}>
         <Card th={th} style={{ padding: 16 }}>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(5, minmax(0,1fr))", gap: 8 }}>
             {DIAS_CURTOS.map((d) => <Rotulo key={d} th={th} style={{ padding: "2px 4px" }}>{d}</Rotulo>)}

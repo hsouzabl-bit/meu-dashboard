@@ -97,7 +97,7 @@ export default function Dashboard2027({ th }) {
         <div style={{ display: "flex", gap: 6 }}>{[["mes", "Mês"], ["tri", "Trimestre"]].map(([id, l]) => <Pilula key={id} th={th} ativo={per === id} onClick={() => setPer(id)}>{l}</Pilula>)}</div>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(360px, 1fr))", gap: 16 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(360px, 100%), 1fr))", gap: 16 }}>
         <div style={hero}>
           <Rotulo th={th}>{mes ? "R do mês" : "R do trimestre"}</Rotulo>
           <div style={{ display: "flex", alignItems: "baseline", gap: 14, flexWrap: "wrap" }}>
@@ -145,13 +145,13 @@ export default function Dashboard2027({ th }) {
         </div>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 12 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(260px, 100%), 1fr))", gap: 12 }}>
         <Anel th={th} c={c} nome="Precisão" v={r.precisao ?? 0} valor={r.precisao === null ? "—" : `${Math.round(r.precisao * 100)}%`} meta="meta ≥ 90%" ok={r.precisao !== null && r.precisao >= 0.9} status={r.precisao === null ? "sem trades" : r.precisao >= 0.9 ? "na meta" : "abaixo da meta"} />
         <Anel th={th} c={c} nome="Trades limpos" v={r.n ? r.limpos / r.n : 0} valor={r.n ? `${Math.round((r.limpos / r.n) * 100)}%` : "—"} meta={`${r.limpos} de ${r.n}`} ok={r.n > 0 && r.limpos === r.n} status={r.n ? (r.limpos === r.n ? "todos limpos" : `${r.n - r.limpos} com algum item falho`) : "sem trades"} />
         <Anel th={th} c={c} nome="Dias de fúria" v={1} valor={String(furias)} meta="meta 0" ok={furias === 0} status={furias === 0 ? (mes ? "nenhum no mês" : "nenhum no trimestre") : `${furias} dia${furias > 1 ? "s" : ""}`} corForcada={furias ? c.neg : null} />
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(380px, 1fr))", gap: 16 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(380px, 100%), 1fr))", gap: 16 }}>
         <Card th={th} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 10, flexWrap: "wrap" }}><strong style={{ fontSize: 16 }}>O trimestre em um olhar</strong><span style={{ fontSize: 12, color: th.textMuted }}>cada quadrado = um dia útil · cor = precisão</span></div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 16 }}>
@@ -197,7 +197,7 @@ export default function Dashboard2027({ th }) {
         </Card>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 12, alignItems: "start" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(240px, 100%), 1fr))", gap: 12, alignItems: "start" }}>
         {contas.map((k) => {
           const ab = !!abertas[k.conta];
           return (
@@ -221,7 +221,7 @@ export default function Dashboard2027({ th }) {
         })}
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 12 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(280px, 100%), 1fr))", gap: 12 }}>
         <div style={{ ...hero, padding: "20px 22px", gap: 8 }}>
           <Rotulo th={th} style={{ color: th.accent }}>Foco da semana</Rotulo>
           <p style={{ margin: 0, fontSize: 18, fontWeight: 700, lineHeight: 1.4, color: foco ? th.text : th.textMuted }}>{foco || "Definido na revisão da semana passada."}</p>

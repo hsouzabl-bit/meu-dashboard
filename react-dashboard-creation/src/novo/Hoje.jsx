@@ -130,7 +130,7 @@ export default function Hoje({ th, onIrPara }) {
               ))}
             </Card>
           )}
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(330px, 1fr))", gap: 16 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(330px, 100%), 1fr))", gap: 16 }}>
             <Card th={th} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
               <Rotulo th={th} style={{ color: th.accent }}>Check-in</Rotulo>
               <div><p style={{ margin: "0 0 8px", fontSize: 14, fontWeight: 700 }}>Disposição</p>{escala("disposicao")}</div>
@@ -171,7 +171,7 @@ export default function Hoje({ th, onIrPara }) {
               <span>Pausa depois do stop: sem novas entradas até o fim do tempo</span><span style={{ fontFamily: MONO, fontSize: 20 }}>{relogio(restante)}</span>
             </div>
           )}
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 12 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(220px, 100%), 1fr))", gap: 12 }}>
             {porConta.map((k) => (
               <Card key={k.conta} th={th} style={{ display: "flex", flexDirection: "column", gap: 10, padding: 18, borderColor: k.furia ? c.neg : th.border }}>
                 <div style={{ display: "flex", justifyContent: "space-between" }}><strong>{k.conta}</strong><span style={{ fontSize: 13, color: th.textMuted }}>R: R$ {k.r}</span></div>
@@ -191,7 +191,7 @@ export default function Hoje({ th, onIrPara }) {
       )}
 
       {fase === "pos" && (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(330px, 1fr))", gap: 16 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(330px, 100%), 1fr))", gap: 16 }}>
           <Card th={th} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             <Rotulo th={th} style={{ color: th.accent }}>Fechar o dia</Rotulo>
             {ITENS_POS.map(linhaCheck)}
