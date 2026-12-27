@@ -182,7 +182,7 @@ export default function Hoje({ th, onIrPara }) {
           </div>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
             <button onClick={registrarStop} style={{ minHeight: 48, padding: "0 20px", borderRadius: 12, border: `1px solid ${c.neg}66`, background: c.negBg, color: c.neg, fontSize: 15, fontWeight: 800, cursor: "pointer" }}>Tomei um stop</button>
-            <button onClick={() => onIrPara?.("Diário 2027")} style={{ minHeight: 48, padding: "0 20px", borderRadius: 12, border: `1px solid ${th.border}`, background: th.resumeBg, color: th.text, fontSize: 15, fontWeight: 700, cursor: "pointer" }}>Registrar trade no diário</button>
+            <button onClick={() => onIrPara?.("Diário")} style={{ minHeight: 48, padding: "0 20px", borderRadius: 12, border: `1px solid ${th.border}`, background: th.resumeBg, color: th.text, fontSize: 15, fontWeight: 700, cursor: "pointer" }}>Registrar trade no diário</button>
           </div>
         </>
       )}

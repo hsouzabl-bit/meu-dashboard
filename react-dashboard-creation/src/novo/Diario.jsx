@@ -159,7 +159,7 @@ export default function Diario({ th }) {
       </Card>
 
       {editando && (
-        <RegistroTrade th={th} contas={contas} trade={editando === "novo" ? null : editando} dataPadrao={periodo === "dia" ? ref : hojeISO()}
+        <RegistroTrade th={th} contas={contas} todosTrades={dados?.trades || []} trade={editando === "novo" ? null : editando} dataPadrao={periodo === "dia" ? ref : hojeISO()}
           onFechar={() => setEditando(null)} onSalvo={(t) => { setEditando(null); setAberto(t.id); if (periodo === "dia") setRef(t.data); }} />
       )}
     </div>

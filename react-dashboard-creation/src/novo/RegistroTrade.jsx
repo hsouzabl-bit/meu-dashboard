@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   SETUPS, FORA_DO_PLANO, ONDE, EMOCIONAL, SAIDA_PASSIVA, SAIDA_ATIVA, RXR, CHECKLIST, ERRO_TIPOS,
-  cttsPadrao, riscoReais, resultadoReais, calcularTag, calcularChecklist,
+  cttsPadrao, riscoReais, resultadoReais, calcularTag, calcularChecklist, fatorR,
 } from "./config2027";
 import { salvarTrade, enviarPrint, carregarPrint, comprimirImagem, fmtDataLonga } from "./dados2027";
 import { cores, MONO, fmtR, fmtReais, corDe, Rotulo, Pilula, Selo, corDaTag, inputStyle } from "./ui2027";
@@ -21,7 +21,7 @@ function novoTrade(data, contas) {
   };
 }
 
-export default function RegistroTrade({ th, contas, trade, dataPadrao, onFechar, onSalvo }) {
+export default function RegistroTrade({ th, contas, trade, dataPadrao, onFechar, onSalvo, todosTrades = [] }) {
   const c = cores(th);
   const [t, setT] = useState(() => {
     if (!trade) return novoTrade(dataPadrao, contas);
@@ -63,14 +63,16 @@ export default function RegistroTrade({ th, contas, trade, dataPadrao, onFechar,
     try { const { previa: p } = await comprimirImagem(f); setPrevia(p); } catch { setErro("Não consegui ler a imagem."); }
   }
 
+  const tradesDoDia = todosTrades.filter((x) => x.data === t.data && x.onde !== "REPLAY");
   // contas ativas conforme "onde entrou"
   const ativas = contasDoOnde(t.onde, contas).map((k) => k.conta);
   const linhasContas = contas.map((k) => {
     const v = t.contas.find((x) => x.conta === k.conta) || { conta: k.conta };
     const stop = Number(v.stop) || Number(t.stopPts) || 0;
-    const ctts = v.ctts !== null && v.ctts !== undefined && v.ctts !== "" ? Number(v.ctts) : cttsPadrao(k, stop);
+    const fator = fatorR(k, t, tradesDoDia);
+    const ctts = v.ctts !== null && v.ctts !== undefined && v.ctts !== "" ? Number(v.ctts) : cttsPadrao(k, stop, fator);
     const risco = riscoReais(stop, ctts);
-    return { cfg: k, ativa: ativas.includes(k.conta), stop, ctts, risco, acimaR: risco > k.r, resultado: resultadoReais(Number(t.resultadoPts) || 0, ctts), stopEditado: v.stop, cttsEditado: v.ctts };
+    return { cfg: k, fator, ativa: ativas.includes(k.conta), stop, ctts, risco, acimaR: risco > k.r, resultado: resultadoReais(Number(t.resultadoPts) || 0, ctts), stopEditado: v.stop, cttsEditado: v.ctts };
   });
   const setConta = (nome, campo, valor) => set({ contas: t.contas.map((x) => (x.conta === nome ? { ...x, [campo]: valor === "" ? null : valor } : x)) });
 
@@ -83,7 +85,7 @@ export default function RegistroTrade({ th, contas, trade, dataPadrao, onFechar,
   const tag = t.setup === FORA_DO_PLANO ? "FORA DO PLANO" : calcularTag(t.setup, t.regras, t.filtros);
   const contasGravar = linhasContas.filter((l) => l.ativa).map((l) => ({ conta: l.cfg.conta, ctts: l.ctts, stop: l.stop }));
   const tFinal = { ...t, tag, contas: contasGravar, alvoPts: t.alvoPts === "" ? t.stopPts : t.alvoPts };
-  const checks = calcularChecklist(tFinal, contas);
+  const checks = calcularChecklist(tFinal, contas, tradesDoDia);
   const precisao = checks.filter(Boolean).length;
 
   const faltando = [];
@@ -168,7 +170,7 @@ export default function RegistroTrade({ th, contas, trade, dataPadrao, onFechar,
                   <div key={l.cfg.conta} style={{ padding: 14, borderRadius: 12, background: l.ativa ? th.resumeBg : th.bg, border: `1px solid ${l.ativa ? th.border2 || th.border : th.border}`, opacity: l.ativa ? 1 : 0.5, display: "flex", flexDirection: "column", gap: 10 }}>
                     <div style={{ display: "flex", justifyContent: "space-between" }}>
                       <span style={{ fontWeight: 800 }}>{l.cfg.conta}</span>
-                      <span style={{ fontSize: 12, color: th.textMuted }}>R: {fmtReais(l.cfg.r).replace("+", "")}</span>
+                      <span style={{ fontSize: 12, color: l.fator < 1 ? c.amb : th.textMuted }}>{l.fator < 1 ? "0,5R (gain no 1º)" : `R: ${fmtReais(l.cfg.r).replace("+", "")}`}</span>
                     </div>
                     {l.ativa ? (
                       <>

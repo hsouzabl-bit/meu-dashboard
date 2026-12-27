@@ -171,7 +171,7 @@ export function AvisosRotina({ th, onIrPara }) {
             <p style={{ margin: 0, fontSize: 24, fontWeight: 800 }}>Hora do diário de trades</p>
             <p style={{ margin: 0, fontSize: 15, lineHeight: 1.55, color: th.textSub }}>Registre cada trade com as contas em que entrou. Se não operou, marque o diário como feito.</p>
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-              <button style={{ ...btn(true), flex: 1 }} onClick={() => { fechar("diario"); onIrPara?.("Diário 2027"); }}>Abrir diário</button>
+              <button style={{ ...btn(true), flex: 1 }} onClick={() => { fechar("diario"); onIrPara?.("Diário"); }}>Abrir diário</button>
               <button style={btn(false)} onClick={() => { r.alternar("diario"); fechar("diario"); }}>Não operei hoje</button>
               <button style={btn(false)} onClick={() => fechar("diario", 15)}>Em 15 min</button>
             </div>

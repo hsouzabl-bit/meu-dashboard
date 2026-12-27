@@ -8,6 +8,7 @@ import Habitos from './Habitos';
 import Replays from './Replays';
 import Diario from './novo/Diario';
 import Hoje from './novo/Hoje';
+import Plano2027 from './novo/Plano2027';
 import { SeloRotina, AvisosRotina } from './novo/Rotina2027';
 
 const API_URL    = "https://script.google.com/macros/s/AKfycbwHp4j2xXWBeQF9OcLghTy8tvcNN6tvKNX8hyE_3Dq_Z9x5Sz5fp9UGIPVFkJ9LN4v-/exec";
@@ -160,6 +161,7 @@ export default function App(){
   const [loadingRevisoes, setLoadingRevisoes] = useState(true);
 
   const [activeNav,setActiveNav] = useState("Hoje");
+  const [legadoSub,setLegadoSub] = useState(()=>{ try{ return localStorage.getItem("legado_sub")||"Dashboard"; }catch{ return "Dashboard"; } });
 
   const [temaId,setTemaId] = useState(()=>{
     try { return localStorage.getItem("tema_app") || "framboesa"; } catch(e){ return "framboesa"; }
@@ -678,66 +680,74 @@ export default function App(){
 
   const navItems = [
     {label:"Hoje",           icon:<Ico.Check     s={19} c="currentColor"/>, extra:<SeloRotina th={th}/>},
-    {label:"Diário 2027",    icon:<Ico.Clipboard s={19} c="currentColor"/>},
-    {label:"Dashboard",      icon:<Ico.Target    s={19} c="currentColor"/>},
-    {label:"Revisões",       icon:<Ico.Calendar  s={19} c="currentColor"/>},
-    {label:"Hábitos",        icon:<Ico.Check     s={19} c="currentColor"/>},
-    {label:"Objetivos",      icon:<Ico.Target    s={19} c="currentColor"/>},
-    {label:"Replays",        icon:<Ico.Repeat    s={19} c="currentColor"/>},
-    {label:"Estatísticas",   icon:<Ico.Trend     s={19} c="currentColor"/>},
-    {label:"Estudos",        icon:<Ico.BookOpen  s={19} c="currentColor"/>},
-    {label:"Plano de Trade", icon:<Ico.Clipboard s={19} c="currentColor"/>},
+    {label:"Plano",          icon:<Ico.Clipboard s={19} c="currentColor"/>},
+    {label:"Diário",         icon:<Ico.BookOpen  s={19} c="currentColor"/>},
+    {label:"Legado 2026",    icon:<Ico.Repeat    s={19} c="currentColor"/>},
   ];
+  // abas de 2026, guardadas como estavam
+  const LEGADO = ["Dashboard","Revisões","Hábitos","Objetivos","Replays","Estatísticas","Plano de Trade"];
 
 const topNav = [
-    { label:"Diário",      target:null, href:"https://docs.google.com/spreadsheets/d/1tUS99Um-CjNX7mBpa4pXGzBsnb9jLPGes1UL7qJSUDI/edit" },
+    { label:"Planilha 2027", target:null, href:"https://docs.google.com/spreadsheets/d/1l62ufNAF2CnvYc6YbxAgQ_gJjhr--WdmqYNK_CQOBkk/edit" },
     { label:"Notion",      target:null, href:"https://app.notion.com/p/Studies-292c21dc2bf88080a4f3d4610f8f7944" },
     { label:"Abertura",    target:null, href:"https://br.tradingview.com/watchlists/166766889/" },
     { label:"Matilha App", target:null, href:"https://matilhaapp.mateustarterpack.com.br/diary/evolucao" },
   ];
 
   const renderMain = () => {
-    if(activeNav === "Hoje") return (
-      <div style={{flex:1,minWidth:0,overflowY:"auto",padding:"24px 28px 60px",boxSizing:"border-box"}}>
-        <Hoje th={th} onIrPara={setActiveNav}/>
+    const caixa = (el) => <div style={{flex:1,minWidth:0,overflowY:"auto",padding:"24px 28px 60px",boxSizing:"border-box"}}>{el}</div>;
+    if(activeNav === "Hoje") return caixa(<Hoje th={th} onIrPara={setActiveNav}/>);
+    if(activeNav === "Plano") return caixa(<Plano2027 th={th}/>);
+    if(activeNav === "Diário") return caixa(<Diario th={th}/>);
+    if(activeNav === "Legado 2026") return (
+      <div style={{flex:1,minWidth:0,display:"flex",flexDirection:"column"}}>
+        <div style={{display:"flex",gap:6,flexWrap:"wrap",alignItems:"center",padding:"14px 28px 6px"}}>
+          <span style={{fontSize:11,fontWeight:800,letterSpacing:"0.1em",color:th.textMuted,marginRight:6}}>LEGADO 2026</span>
+          {LEGADO.map(l=>(
+            <button key={l} onClick={()=>{setLegadoSub(l); try{localStorage.setItem("legado_sub",l);}catch{/* sem espaço */}}}
+              style={{minHeight:34,padding:"0 12px",borderRadius:10,fontSize:13,fontWeight:700,cursor:"pointer",fontFamily:"inherit",
+                background:legadoSub===l?`${ACCENT_ATUAL}1F`:"transparent",color:legadoSub===l?ACCENT_ATUAL:th.textSub,
+                border:`1px solid ${legadoSub===l?ACCENT_ATUAL:th.border}`}}>{l}</button>
+          ))}
+        </div>
+        {renderLegado(legadoSub)}
       </div>
     );
-    if(activeNav === "Diário 2027") return (
-      <div style={{flex:1,minWidth:0,overflowY:"auto",padding:"24px 28px 60px",boxSizing:"border-box"}}>
-        <Diario th={th}/>
-      </div>
-    );
-    if(activeNav === "Estatísticas") return (
+    return renderLegado("Dashboard");
+  };
+
+  const renderLegado = (navL) => {
+    if(navL === "Estatísticas") return (
       <div style={{flex:1,minWidth:0}}>
         <Estatisticas th={th} dark={dark} setDark={setDark} dadosCache={dadosDiario} otsCache={dadosOts} loadingCache={loadingDiario} onRecarregar={carregarDiario}/>
       </div>
     );
-    if(activeNav === "Estudos") return (
+    if(navL === "Estudos") return (
       <div style={{flex:1,minWidth:0,display:"flex",flexDirection:"column"}}>
         <Estudos th={th}/>
       </div>
     );
-    if(activeNav === "Objetivos") return (
+    if(navL === "Objetivos") return (
       <div style={{flex:1,minWidth:0}}>
         <Objetivos th={th} dark={dark} setDark={setDark}/>
       </div>
     );
-    if(activeNav === "Revisões") return (
+    if(navL === "Revisões") return (
       <div style={{flex:1,overflowY:"auto",minWidth:0,display:"flex",flexDirection:"column",width:"100%"}}>
         <Revisoes th={th} dark={dark} setDark={setDark} revisoesProp={revisoes} updatesProp={updates} loadingProp={loadingRevisoes} onCarregar={carregarRevisoes}/>
       </div>
     );
-    if(activeNav === "Hábitos") return (
+    if(navL === "Hábitos") return (
       <div style={{flex:1,minWidth:0}}>
         <Habitos th={th} habitosProp={habitosLista}/>
       </div>
     );
-    if(activeNav === "Replays") return (
+    if(navL === "Replays") return (
       <div style={{flex:1,minWidth:0}}>
         <Replays th={th}/>
       </div>
     );
-    if(activeNav === "Plano de Trade") return (
+    if(navL === "Plano de Trade") return (
       <div style={{flex:1,minWidth:0}}>
         <PlanoTrade th={th}/>
       </div>
