@@ -31,8 +31,13 @@ export const resultadoReais = (pts, ctts) => (Number(pts) * Number(ctts)) / 5;
 export const SETUPS = [
   {
     nome: "Abertura B1 M2",
-    regras: ["Só a b1 do M2.", "Entrada no fechamento ou na violação.", "Se fechar rápido, entra além do fechamento da b1. Nunca no recuo."],
-    filtros: ["A favor de ideias do M15 ou do M60.", "B1 revertendo 20+ fechamentos do M2.", "Confluência na região: DB/DT, fibo, média de TF maior ou LC.", "Acionando setup do diário."],
+    regras: [
+      "Barra 1 do M2.",
+      "Barra notoriamente GRANDE, que indique dominância de um dos lados.",
+      "Engolfa muitas barras anteriores (20+) OU rompe região relevante partindo das médias OU SB excelente contra gap relevante.",
+      "Espaço gráfico: o 1x1 da barra tem espaço até a próxima trava relevante.",
+    ],
+    filtros: ["Engolfando mais de 20 barras.", "Ativando setup do diário.", "A favor da tendência do M60.", "Alvo de alta probabilidade em aberto."],
     saida: "Momentum: sem continuidade, zera; barra de indefinição, zera na hora.",
   },
   {
