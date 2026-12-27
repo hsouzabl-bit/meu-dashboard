@@ -67,7 +67,8 @@ export default function Painel2027({ th }) {
     return [];
   }).sort((a, b) => (a.k > b.k ? 1 : -1));
   const porEmo = agrupar((t) => t.emocional || []).sort((a, b) => b.n - a.n);
-  const porSemana = [1, 2, 3, 4, 5].map((w) => ({ k: DIAS_SEM[w], ...resumo(trades.filter((t) => dataDe(t.data).getDay() === w), contaFin) }));
+  // seg–sex sempre; sábado e domingo só se houver trade (replay no fim de semana)
+  const porSemana = [1, 2, 3, 4, 5, 6, 0].map((w) => ({ k: DIAS_SEM[w], ...resumo(trades.filter((t) => dataDe(t.data).getDay() === w), contaFin) }));
 
   const metaMes = periodo === "mes" ? (r.r >= 3 ? c.pos : r.r < 0 ? c.neg : c.amb) : corDe(r.r, c, th);
   const eixo = { fill: th.textMuted, fontSize: 11 };
@@ -139,7 +140,7 @@ export default function Painel2027({ th }) {
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(400px, 100%), 1fr))", gap: 16 }}>
         <Tabela th={th} c={c} titulo="Por setup" linhas={porSetup} />
-        {porTagPB.length > 0 && <Tabela th={th} c={c} titulo="Pullbacks por tag" linhas={porTagPB} />}
+        <Tabela th={th} c={c} titulo="Pullbacks por tag" linhas={porTagPB} vazio="Aparece quando houver PB MME9 ou PB MME20 com as tags marcadas no registro (20+ barras, entrada pelo M2)." />
         <Tabela th={th} c={c} titulo="Por estado emocional" linhas={porEmo} />
         <Tabela th={th} c={c} titulo="Por dia da semana" linhas={porSemana} />
       </div>
@@ -160,11 +161,11 @@ function Kpi({ th, rot, v, cor, sub, grande }) {
   );
 }
 
-function Tabela({ th, c, titulo, linhas }) {
+function Tabela({ th, c, titulo, linhas, vazio }) {
   return (
     <Card th={th} style={{ padding: 0, overflow: "hidden" }}>
       <div style={{ padding: "14px 18px", borderBottom: `1px solid ${th.border}` }}><Rotulo th={th}>{titulo}</Rotulo></div>
-      {linhas.filter((l) => l.n).length === 0 ? <p style={{ margin: 0, padding: 18, color: th.textMuted, fontSize: 14 }}>Sem trades.</p> : (
+      {linhas.filter((l) => l.n).length === 0 ? <p style={{ margin: 0, padding: 18, color: th.textMuted, fontSize: 14 }}>{vazio || "Sem trades."}</p> : (
         <div style={{ overflowX: "auto" }}><table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
           <thead><tr style={{ color: th.textMuted, fontSize: 11, letterSpacing: "0.08em" }}>{["", "TRADES", "R", "ACERTO", "PRECISÃO"].map((h, i) => <th key={i} style={{ textAlign: i ? "right" : "left", padding: "8px 14px", fontWeight: 800 }}>{h}</th>)}</tr></thead>
           <tbody>{linhas.filter((l) => l.n).map((l) => (
