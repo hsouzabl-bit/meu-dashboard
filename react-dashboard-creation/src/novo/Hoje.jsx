@@ -6,6 +6,7 @@ import {
 import { fmtDataLonga, MODO_LOCAL, useDados2027, recarregar2027 } from "./dados2027";
 import { useRotinaHoje, ehDiaUtil } from "./Rotina2027";
 import { rDoTrade, resumo, contasDoDia, focoDaSemanaAtual } from "./calculos2027";
+import Diario from "./Diario";
 import { cores, MONO, fmtR, fmtReais, corDe, Card, Rotulo, Pilula, inputStyle } from "./ui2027";
 
 const lerLS = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -172,31 +173,25 @@ export default function Hoje({ th, onIrPara }) {
 
       {fase === "pregao" && (
         <>
-          <Card th={th} style={{ background: th.navActiveBg || th.resumeBg }}>
-            <p style={{ margin: 0, fontSize: 22, fontWeight: 800, lineHeight: 1.35 }}>{PERGUNTA_DO_ZERO}</p>
-            <p style={{ margin: "8px 0 0", fontSize: 14, color: th.textSub }}>Posições até 12h45 · tudo zerado às 14h · pausa de {PAUSA_STOP_MIN} min depois de cada stop</p>
-          </Card>
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12, padding: "14px 18px", borderRadius: 14, background: th.navActiveBg || th.resumeBg, border: `1px solid ${th.border2 || th.border}` }}>
+            <p style={{ margin: 0, flex: "1 1 320px", fontSize: 16, fontWeight: 800, lineHeight: 1.4 }}>{PERGUNTA_DO_ZERO}</p>
+            <button onClick={registrarStop} style={{ minHeight: 44, padding: "0 18px", borderRadius: 12, border: `1px solid ${c.neg}66`, background: c.negBg, color: c.neg, fontSize: 14, fontWeight: 800, cursor: "pointer" }}>Tomei um stop</button>
+          </div>
           {restante > 0 && !carta && (
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, padding: "14px 18px", borderRadius: 14, background: c.negBg, border: `1px solid ${c.neg}55`, color: c.neg, fontWeight: 700 }}>
               <span>Pausa depois do stop: sem novas entradas até o fim do tempo</span><span style={{ fontFamily: MONO, fontSize: 20 }}>{relogio(restante)}</span>
             </div>
           )}
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(220px, 100%), 1fr))", gap: 12 }}>
-            {porConta.map((k) => (
-              <Card key={k.conta} th={th} style={{ display: "flex", flexDirection: "column", gap: 10, padding: 18, borderColor: k.furia ? c.neg : th.border }}>
-                <div style={{ display: "flex", justifyContent: "space-between" }}><strong>{k.conta}</strong><span style={{ fontSize: 13, color: th.textMuted }}>R: R$ {k.r}</span></div>
-                <div style={{ display: "flex", justifyContent: "space-between", fontFamily: MONO, fontSize: 15 }}>
-                  <span style={{ color: k.n >= k.max ? c.neg : th.text }}>trades {k.n}/{k.max}</span>
-                  <span style={{ color: k.stops >= STOPS_POR_CONTA ? c.neg : th.textSub }}>stops {k.stops}/{STOPS_POR_CONTA}</span>
-                  <span style={{ color: corDe(k.reais, c, th) }}>{fmtReais(k.reais)}</span>
-                </div>
-              </Card>
-            ))}
-          </div>
-          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-            <button onClick={registrarStop} style={{ minHeight: 48, padding: "0 20px", borderRadius: 12, border: `1px solid ${c.neg}66`, background: c.negBg, color: c.neg, fontSize: 15, fontWeight: 800, cursor: "pointer" }}>Tomei um stop</button>
-            <button onClick={() => onIrPara?.("Diário")} style={{ minHeight: 48, padding: "0 20px", borderRadius: 12, border: `1px solid ${th.border}`, background: th.resumeBg, color: th.text, fontSize: 15, fontWeight: 700, cursor: "pointer" }}>Registrar trade no diário</button>
-          </div>
+          {porConta.some((k) => k.n > 0) && (
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+              {porConta.map((k) => (
+                <span key={k.conta} style={{ padding: "6px 12px", borderRadius: 999, fontSize: 13, fontFamily: MONO, background: th.resumeBg, border: `1px solid ${k.furia ? c.neg : th.border}`, color: k.n >= k.max || k.stops >= STOPS_POR_CONTA ? c.neg : th.textSub }}>
+                  {k.conta} · {k.n}/{k.max} trades · {k.stops}/{STOPS_POR_CONTA} stops
+                </span>
+              ))}
+            </div>
+          )}
+          <Diario th={th} fixoHoje />
         </>
       )}
 

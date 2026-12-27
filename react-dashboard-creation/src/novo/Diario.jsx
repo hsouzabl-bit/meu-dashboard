@@ -31,12 +31,13 @@ function andar(periodo, ref, dir) {
   return `${Number(ref.slice(0, 4)) + dir}-01-01`;
 }
 
-export default function Diario({ th }) {
+// fixoHoje: versão embutida no Hoje (só o dia de hoje, sem troca de período)
+export default function Diario({ th, fixoHoje = false }) {
   const c = cores(th);
   const { dados, carregando, erro } = useDados2027();
   const [conta, setConta] = useState("Total");
   const [periodo, setPeriodo] = useState("dia");
-  const [ref, setRef] = useState(() => { let d = hojeISO(); while ([0, 6].includes(dataDe(d).getDay())) d = somaDias(d, -1); return d; });
+  const [ref, setRef] = useState(() => { let d = hojeISO(); if (fixoHoje) return d; while ([0, 6].includes(dataDe(d).getDay())) d = somaDias(d, -1); return d; });
   const [filtroSetup, setFiltroSetup] = useState("");
   const [aberto, setAberto] = useState(null);
   const [editando, setEditando] = useState(null); // null | "novo" | trade
@@ -65,13 +66,19 @@ export default function Diario({ th }) {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 18, color: th.text }}>
-      {MODO_LOCAL && (
+      {MODO_LOCAL && !fixoHoje && (
         <p style={{ margin: 0, padding: "10px 14px", borderRadius: 10, background: c.ambBg, color: c.amb, fontSize: 13, fontWeight: 700 }}>
           Modo de teste: o que você registrar aqui fica só neste navegador. Quando a planilha 2027 for ligada, os dados passam a ir pra lá.
         </p>
       )}
-      {erro && <p style={{ margin: 0, padding: "10px 14px", borderRadius: 10, background: c.negBg, color: c.neg, fontSize: 13, fontWeight: 700 }}>{erro} <button onClick={recarregar2027} style={{ background: "none", border: 0, color: "inherit", textDecoration: "underline", cursor: "pointer", fontWeight: 800 }}>tentar de novo</button></p>}
+      {erro && !fixoHoje && <p style={{ margin: 0, padding: "10px 14px", borderRadius: 10, background: c.negBg, color: c.neg, fontSize: 13, fontWeight: 700 }}>{erro} <button onClick={recarregar2027} style={{ background: "none", border: 0, color: "inherit", textDecoration: "underline", cursor: "pointer", fontWeight: 800 }}>tentar de novo</button></p>}
 
+      {fixoHoje ? (
+        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>{contasChips.map((k) => <Pilula key={k} th={th} ativo={conta === k} onClick={() => setConta(k)}>{k}</Pilula>)}</div>
+          <button onClick={() => setEditando("novo")} style={{ minHeight: 46, padding: "0 22px", borderRadius: 12, border: 0, background: th.accent, color: "#fff", fontSize: 15, fontWeight: 800, cursor: "pointer" }}>+ Registrar trade</button>
+        </div>
+      ) : (<>
       <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-end", gap: 14 }}>
         <div>
           <Rotulo th={th} style={{ color: th.accent }}>Diário</Rotulo>
@@ -100,6 +107,7 @@ export default function Diario({ th }) {
           </select>
         </div>
       </div>
+      </>)}
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(150px, 100%), 1fr))", gap: 10 }}>
         <Kpi th={th} rot="R" valor={fmtR(res.r)} cor={corDe(res.r, c, th)} sub={`${res.n} trade${res.n === 1 ? "" : "s"}`} />
@@ -144,7 +152,7 @@ export default function Diario({ th }) {
 
       {editando && (
         <RegistroTrade th={th} contas={contas} todosTrades={dados?.trades || []} trade={editando === "novo" ? null : editando} dataPadrao={periodo === "dia" ? ref : hojeISO()}
-          onFechar={() => setEditando(null)} onSalvo={(t) => { setEditando(null); setAberto(t.id); if (periodo === "dia") setRef(t.data); }} />
+          onFechar={() => setEditando(null)} onSalvo={(t) => { setEditando(null); setAberto(t.id); if (periodo === "dia" && !fixoHoje) setRef(t.data); }} />
       )}
     </div>
   );
