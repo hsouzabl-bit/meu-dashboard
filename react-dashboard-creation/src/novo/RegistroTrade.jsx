@@ -120,7 +120,7 @@ export default function RegistroTrade({ th, contas, trade, dataPadrao, onFechar,
     <div role="dialog" aria-modal="true" aria-label="Registrar trade"
       onDragOver={(e) => { e.preventDefault(); setArrastando(true); }} onDragLeave={() => setArrastando(false)}
       onDrop={(e) => { e.preventDefault(); setArrastando(false); usarArquivo(e.dataTransfer.files?.[0]); }}
-      style={{ position: "fixed", inset: 0, zIndex: 200, background: "rgba(0,0,0,0.62)", display: "flex", justifyContent: "center", alignItems: "flex-start", overflowY: "auto", padding: "28px 16px" }}>
+      style={{ position: "fixed", inset: 0, zIndex: 280, background: "rgba(0,0,0,0.62)", display: "flex", justifyContent: "center", alignItems: "flex-start", overflowY: "auto", padding: "28px 16px" }}>
       <div style={{ width: "100%", maxWidth: 1000, background: th.surface, border: `1px solid ${th.border}`, borderRadius: 20, padding: 24, boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 18, color: th.text }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, flexWrap: "wrap" }}>
           <div>

@@ -187,7 +187,7 @@ function LinhaTrade({ th, c, t, contaFin, mostrarData, aberto, onAbrir, onEditar
   );
 }
 
-function PainelTrade({ th, c, t, onEditar }) {
+export function PainelTrade({ th, c, t, onEditar }) {
   const [img, setImg] = useState(null);
   const [carregandoImg, setCarregandoImg] = useState(false);
   const [confirmar, setConfirmar] = useState(false);
@@ -225,7 +225,7 @@ function PainelTrade({ th, c, t, onEditar }) {
       </div>
       {zoom && img && (
         <div role="dialog" aria-modal="true" aria-label="Print ampliado" onClick={() => setZoom(false)}
-          style={{ position: "fixed", inset: 0, zIndex: 300, background: "rgba(0,0,0,0.85)", display: "flex", alignItems: "center", justifyContent: "center", padding: 24, cursor: "zoom-out" }}>
+          style={{ position: "fixed", inset: 0, zIndex: 320, background: "rgba(0,0,0,0.85)", display: "flex", alignItems: "center", justifyContent: "center", padding: 24, cursor: "zoom-out" }}>
           <img src={img} alt="Print ampliado" style={{ maxWidth: "100%", maxHeight: "100%" }} />
         </div>
       )}

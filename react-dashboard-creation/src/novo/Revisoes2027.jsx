@@ -4,6 +4,8 @@ import { CHECKLIST } from "./config2027";
 import { useDados2027, salvarDia, salvarSemana, salvarMelhoria, hojeISO, somaDias, segundaDa, dataDe, fmtDataCurta, MESES, pad } from "./dados2027";
 import { linhaDia } from "./Rotina2027";
 import { rDoTrade, reaisDoTrade, resumo, contasDoDia, furiaDoDia, rotinaDoDia, falhasChecklist, semanaDe, tomPrecisao, tradesAoVivo } from "./calculos2027";
+import { PainelTrade } from "./Diario";
+import RegistroTrade from "./RegistroTrade";
 import { cores, MONO, fmtR, fmtReais, corDe, Card, Rotulo, Pilula, Selo, corDaTag, inputStyle } from "./ui2027";
 
 const DIAS_CURTOS = ["SEG", "TER", "QUA", "QUI", "SEX"];
@@ -167,6 +169,8 @@ function GavetaDia({ th, c, dados, data, onFechar }) {
   const [texto, setTexto] = useState(linha.revisaoGeral || "");
   const [links, setLinks] = useState(linha.links || []);
   const [salvando, setSalvando] = useState(false);
+  const [aberto, setAberto] = useState(null);
+  const [editando, setEditando] = useState(null);
   const alterado = texto !== (linha.revisaoGeral || "") || JSON.stringify(links) !== JSON.stringify(linha.links || []);
   const [tomBg, tomBd] = { pos: [c.posBg, c.pos], amb: [c.ambBg, c.amb], neg: [c.negBg, c.neg], vazio: [th.resumeBg, th.border] }[r.n ? tomPrecisao(r.precisao) : "vazio"];
 
@@ -189,12 +193,16 @@ function GavetaDia({ th, c, dados, data, onFechar }) {
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           <Rotulo th={th}>Trades · do diário</Rotulo>
           {ts.length === 0 && <p style={{ margin: 0, fontSize: 14, color: th.textMuted }}>Nenhum trade neste dia.</p>}
-          {ts.map((t) => { const [ct, cf] = corDaTag(t.tag, c); return (
-            <div key={t.id} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, padding: 12, borderRadius: 10, background: th.resumeBg, fontSize: 13 }}>
-              <span style={{ fontFamily: MONO, color: th.textMuted }}>{t.hora}</span><strong>{t.setup}</strong>
-              <span style={{ color: t.direcao === "compra" ? c.pos : c.neg }}>{t.direcao === "compra" ? "▲" : "▼"}</span>
-              <Selo texto={t.tag} cor={ct} fundo={cf} />
-              <span style={{ marginLeft: "auto", fontFamily: MONO, color: corDe(rDoTrade(t), c, th) }}>{fmtR(rDoTrade(t))}</span>
+          {ts.map((t) => { const [ct, cf] = corDaTag(t.tag, c); const ab = aberto === t.id; return (
+            <div key={t.id} style={{ borderRadius: 10, background: th.resumeBg, overflow: "hidden" }}>
+              <button onClick={() => setAberto(ab ? null : t.id)} aria-expanded={ab} style={{ width: "100%", display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, padding: 12, border: 0, background: "transparent", color: th.text, fontSize: 13, cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
+                <span style={{ fontFamily: MONO, color: th.textMuted }}>{t.hora}</span><strong>{t.setup}</strong>
+                <span style={{ color: t.direcao === "compra" ? c.pos : c.neg }}>{t.direcao === "compra" ? "▲" : "▼"}</span>
+                <Selo texto={t.tag} cor={ct} fundo={cf} />
+                <span style={{ marginLeft: "auto", fontFamily: MONO, color: corDe(rDoTrade(t), c, th) }}>{fmtR(rDoTrade(t))}</span>
+                <span style={{ color: th.textMuted }}>{ab ? "▴" : "▾"}</span>
+              </button>
+              {ab && <PainelTrade th={th} c={c} t={t} onEditar={() => setEditando(t)} />}
             </div>); })}
           {porConta.length > 0 && <p style={{ margin: 0, fontSize: 12, color: th.textMuted }}>{porConta.map((k) => `${k.conta} ${fmtReais(k.reais)}`).join(" · ")}</p>}
         </div>
@@ -234,6 +242,11 @@ function GavetaDia({ th, c, dados, data, onFechar }) {
           {alterado && <span style={{ fontSize: 13, fontWeight: 700, color: c.amb }}>alterações não salvas</span>}
         </div>
       </div>
+      {editando && (
+        <div onClick={(e) => e.stopPropagation()}>
+          <RegistroTrade th={th} contas={dados?.contas || []} todosTrades={dados?.trades || []} trade={editando} dataPadrao={data} onFechar={() => setEditando(null)} onSalvo={() => setEditando(null)} />
+        </div>
+      )}
     </div>
   );
 }
