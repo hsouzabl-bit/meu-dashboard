@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { CONTAS_PADRAO } from "./config2027";
 
-export const API_2027 = ""; // URL do App da Web da planilha 2027 (termina em /exec)
+export const API_2027 = "https://script.google.com/macros/s/AKfycbwPOVCVjFcXEoLqfvdzIOIxWUEhC6QhLQPDSEJsosaFrqqkLM05myO80OSMxJYKtIJm/exec"; // URL do App da Web da planilha 2027 (termina em /exec)
 
 const CHAVE_CACHE = "cache_2027_init_v1";
 const CHAVE_LOCAL = "local_2027_v1";
