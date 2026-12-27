@@ -10,6 +10,7 @@ import Diario from './novo/Diario';
 import Hoje from './novo/Hoje';
 import Plano2027 from './novo/Plano2027';
 import Painel2027 from './novo/Painel2027';
+import Dashboard2027 from './novo/Dashboard2027';
 import Revisoes2027 from './novo/Revisoes2027';
 import Habitos2027 from './novo/Habitos2027';
 import { SeloRotina, AvisosRotina } from './novo/Rotina2027';
@@ -683,6 +684,7 @@ export default function App(){
 
   const navItems = [
     {label:"Hoje",           icon:<Ico.Check     s={19} c="currentColor"/>, extra:<SeloRotina th={th}/>},
+    {label:"Dashboard",      icon:<Ico.Target    s={19} c="currentColor"/>},
     {label:"Plano",          icon:<Ico.Clipboard s={19} c="currentColor"/>},
     {label:"Diário",         icon:<Ico.BookOpen  s={19} c="currentColor"/>},
     {label:"Painel",         icon:<Ico.Trend     s={19} c="currentColor"/>},
@@ -703,6 +705,7 @@ const topNav = [
   const renderMain = () => {
     const caixa = (el) => <div style={{flex:1,minWidth:0,overflowY:"auto",padding:"24px 28px 60px",boxSizing:"border-box"}}>{el}</div>;
     if(activeNav === "Hoje") return caixa(<Hoje th={th} onIrPara={setActiveNav}/>);
+    if(activeNav === "Dashboard") return caixa(<Dashboard2027 th={th}/>);
     if(activeNav === "Plano") return caixa(<Plano2027 th={th}/>);
     if(activeNav === "Diário") return caixa(<Diario th={th}/>);
     if(activeNav === "Painel") return caixa(<Painel2027 th={th}/>);
