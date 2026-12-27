@@ -5,7 +5,7 @@ import {
   hojeISO, somaDias, segundaDa, dataDe, fmtDataLonga, fmtDataCurta, MESES, pad,
 } from "./dados2027";
 import RegistroTrade from "./RegistroTrade";
-import { rDoTrade, reaisDoTrade, resumo } from "./calculos2027";
+import { rDoTrade, reaisDoTrade, resumo, emAberto } from "./calculos2027";
 import { cores, MONO, fmtR, fmtReais, corDe, Card, Rotulo, Pilula, Selo, corDaTag } from "./ui2027";
 
 const PERIODOS = [["dia", "Dia"], ["semana", "Semana"], ["mes", "Mês"], ["30d", "30 dias"], ["ano", "Ano"]];
@@ -184,11 +184,12 @@ function LinhaTrade({ th, c, t, contaFin, mostrarData, aberto, onAbrir, onEditar
         <span style={{ fontSize: 13, color: t.direcao === "compra" ? c.pos : c.neg }}>{t.direcao === "compra" ? "▲ compra" : "▼ venda"}</span>
         <Selo texto={t.tag || "—"} cor={corTag} fundo={fundoTag} />
         {onde && <Selo texto={onde.tag} cor={th.textSub} fundo={th.resumeBg} style={{ border: `1px solid ${th.border}` }} />}
+        {emAberto(t) ? <span style={{ marginLeft: "auto" }}><Selo texto="EM ABERTO · falta a saída" cor={c.amb} fundo={c.ambBg} /></span> :
         <span style={{ marginLeft: "auto", display: "flex", gap: 18, alignItems: "baseline", fontFamily: MONO }}>
           <span style={{ fontSize: 13, color: t.precisao === 5 ? c.pos : c.amb }}>{t.precisao}/5</span>
           <span style={{ fontSize: 14, color: corDe(reais, c, th), minWidth: 90, textAlign: "right" }}>{fmtReais(reais)}</span>
           <span style={{ fontSize: 17, fontWeight: 700, color: corDe(r, c, th), minWidth: 64, textAlign: "right" }}>{fmtR(r)}</span>
-        </span>
+        </span>}
       </button>
       {aberto && <PainelTrade th={th} c={c} t={t} onEditar={onEditar} />}
     </div>
@@ -221,7 +222,7 @@ export function PainelTrade({ th, c, t, onEditar }) {
         {t.erroTipo && linha(`Erro ${t.erroTipo.toLowerCase()}`, t.erroDesc || "—")}
         {t.descricao && <p style={{ margin: "4px 0 0", fontSize: 14, lineHeight: 1.6, whiteSpace: "pre-wrap" }}>{t.descricao}</p>}
         <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
-          <button onClick={onEditar} style={{ minHeight: 38, padding: "0 16px", borderRadius: 10, border: `1px solid ${th.border2 || th.border}`, background: th.surface, color: th.text, fontWeight: 700, cursor: "pointer" }}>Editar</button>
+          <button onClick={onEditar} style={{ minHeight: 38, padding: "0 16px", borderRadius: 10, border: `1px solid ${emAberto(t) ? th.accent : th.border2 || th.border}`, background: emAberto(t) ? th.accent : th.surface, color: emAberto(t) ? "#fff" : th.text, fontWeight: 700, cursor: "pointer" }}>{emAberto(t) ? "Registrar saída" : "Editar"}</button>
           {!confirmar
             ? <button onClick={() => setConfirmar(true)} style={{ minHeight: 38, padding: "0 16px", borderRadius: 10, border: `1px solid ${th.border}`, background: "none", color: c.neg, fontWeight: 700, cursor: "pointer" }}>Excluir</button>
             : <button disabled={excluindo} onClick={async () => { setExcluindo(true); try { await excluirTrade(t.id); } catch { setExcluindo(false); setConfirmar(false); } }} style={{ minHeight: 38, padding: "0 16px", borderRadius: 10, border: 0, background: c.neg, color: "#1C1414", fontWeight: 800, cursor: "pointer" }}>{excluindo ? "Excluindo…" : "Confirmar exclusão"}</button>}

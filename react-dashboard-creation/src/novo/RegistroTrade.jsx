@@ -31,7 +31,7 @@ export default function RegistroTrade({ th, contas: contasReais, trade, dataPadr
     const doTrade = trade.contas || [];
     return { ...trade, contas: contas.map((k) => doTrade.find((x) => x.conta === k.conta) || { conta: k.conta, ctts: null, stop: null }) };
   });
-  const [passo, setPasso] = useState(1);
+  const [passo, setPasso] = useState(() => (trade && (trade.resultadoPts === null || trade.resultadoPts === "") ? 2 : 1));
   const [arquivo, setArquivo] = useState(null);
   const [previa, setPrevia] = useState(null);
   const [salvando, setSalvando] = useState(false);
@@ -93,10 +93,11 @@ export default function RegistroTrade({ th, contas: contasReais, trade, dataPadr
   const faltando = [];
   if (!t.hora) faltando.push("horário");
   if (!stopN) faltando.push("stop");
-  if (t.resultadoPts === "" || t.resultadoPts === null) faltando.push("resultado");
+  const semResultado = t.resultadoPts === "" || t.resultadoPts === null || t.resultadoPts === undefined;
   if (!t.setup) faltando.push("setup");
 
-  async function gravar() {
+  async function gravar(soEntrada = false) {
+    if (!soEntrada && semResultado) faltando.push("resultado");
     if (faltando.length) { setErro("Falta preencher: " + faltando.join(", ") + "."); return; }
     setSalvando(true); setErro("");
     try {
@@ -133,7 +134,7 @@ export default function RegistroTrade({ th, contas: contasReais, trade, dataPadr
             </div>
           </div>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-            {["1 · O trade", "2 · Setup e emocional", "3 · Saída"].map((l, i) => (
+            {["1 · Entrada", "2 · Saída"].map((l, i) => (
               <Pilula key={l} th={th} ativo={passo === i + 1} onClick={() => setPasso(i + 1)}>{l}</Pilula>
             ))}
             <button type="button" onClick={onFechar} aria-label="Fechar" style={{ width: 40, height: 40, borderRadius: 10, border: `1px solid ${th.border}`, background: th.resumeBg, color: th.textSub, fontSize: 20, cursor: "pointer" }}>×</button>
@@ -153,9 +154,6 @@ export default function RegistroTrade({ th, contas: contasReais, trade, dataPadr
               </div>
               {campo("Stop (pts)", "stopPts", { mono: true, props: { inputMode: "numeric" } })}
               {campo("Alvo (pts) · 1x1", "alvoPts", { mono: true, props: { inputMode: "numeric", placeholder: t.stopPts || "= stop" } })}
-              {campo("Resultado (pts)", "resultadoPts", { mono: true, props: { inputMode: "numeric", placeholder: "ex.: 300 ou -250" } })}
-              {campo("MEN (pts)", "men", { mono: true, props: { inputMode: "numeric" } })}
-              {campo("MEP (pts)", "mep", { mono: true, props: { inputMode: "numeric" } })}
             </div>
             {stopN > 500 && <p style={{ margin: 0, padding: "10px 14px", borderRadius: 10, background: c.negBg, color: c.neg, fontSize: 14, fontWeight: 700 }}>Stop acima de 500 pontos: fora da regra geral.</p>}
 
@@ -195,11 +193,8 @@ export default function RegistroTrade({ th, contas: contasReais, trade, dataPadr
               </div>
             )}
             {t.onde === "REPLAY" && <p style={{ margin: 0, fontSize: 13, color: th.textMuted }}>Replay fica fora das metas e dos números ao vivo; aparece no botão Replay do Diário e do Painel.</p>}
-          </div>
-        )}
 
-        {passo === 2 && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+            <div style={{ height: 1, background: th.border, margin: "4px 0" }} />
             <div>
               <Rotulo th={th} style={{ marginBottom: 8 }}>Setup</Rotulo>
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
@@ -247,23 +242,21 @@ export default function RegistroTrade({ th, contas: contasReais, trade, dataPadr
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(300px, 100%), 1fr))", gap: 12 }}>
               <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 13, fontWeight: 700, color: th.textSub }}>
                 Descrição
-                <textarea rows={6} value={t.descricao} onChange={(e) => set({ descricao: e.target.value })} style={{ ...inputStyle(th), padding: 12, lineHeight: 1.5, resize: "vertical" }} />
+                <textarea rows={4} value={t.descricao} onChange={(e) => set({ descricao: e.target.value })} style={{ ...inputStyle(th), padding: 12, lineHeight: 1.5, resize: "vertical" }} />
               </label>
-              <div style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 13, fontWeight: 700, color: th.textSub }}>
-                Print do trade
-                <div onClick={() => inputArquivo.current?.click()}
-                  style={{ flex: 1, minHeight: 150, borderRadius: 12, border: `2px dashed ${arrastando ? th.accent : th.border2 || th.border}`, background: th.bg, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", overflow: "hidden" }}>
-                  {previa ? <img src={previa} alt="Print do trade" style={{ maxWidth: "100%", maxHeight: 260, display: "block" }} />
-                    : <span style={{ padding: 16, textAlign: "center", color: th.textMuted, fontWeight: 600 }}>Ctrl+V para colar, arraste a imagem ou clique para escolher</span>}
-                </div>
-                {previa && <button type="button" onClick={() => { setArquivo(null); setPrevia(null); set({ printId: "" }); }} style={{ alignSelf: "flex-start", background: "none", border: 0, color: c.neg, fontWeight: 700, cursor: "pointer", padding: 0 }}>remover print</button>}
-                <input ref={inputArquivo} type="file" accept="image/*" hidden onChange={(e) => usarArquivo(e.target.files?.[0])} />
-              </div>
+
             </div>
           </div>
         )}
 
-        {passo === 3 && (
+        {passo === 2 && (
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(320px, 100%), 1fr))", gap: 12 }}>
+            {campo("Resultado (pts)", "resultadoPts", { mono: true, props: { inputMode: "numeric", placeholder: "ex.: 300 ou -250" } })}
+            {campo("MEN (pts)", "men", { mono: true, props: { inputMode: "numeric" } })}
+            {campo("MEP (pts)", "mep", { mono: true, props: { inputMode: "numeric" } })}
+          </div>
+        )}
+        {passo === 2 && (
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(320px, 100%), 1fr))", gap: 16 }}>
             <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
               <div>
@@ -304,6 +297,19 @@ export default function RegistroTrade({ th, contas: contasReais, trade, dataPadr
           </div>
         )}
 
+        {passo === 2 && (
+              <div style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 13, fontWeight: 700, color: th.textSub }}>
+                Print do trade (Ctrl+V)
+                <div onClick={() => inputArquivo.current?.click()}
+                  style={{ flex: 1, minHeight: 150, borderRadius: 12, border: `2px dashed ${arrastando ? th.accent : th.border2 || th.border}`, background: th.bg, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", overflow: "hidden" }}>
+                  {previa ? <img src={previa} alt="Print do trade" style={{ maxWidth: "100%", maxHeight: 260, display: "block" }} />
+                    : <span style={{ padding: 16, textAlign: "center", color: th.textMuted, fontWeight: 600 }}>Ctrl+V para colar, arraste a imagem ou clique para escolher</span>}
+                </div>
+                {previa && <button type="button" onClick={() => { setArquivo(null); setPrevia(null); set({ printId: "" }); }} style={{ alignSelf: "flex-start", background: "none", border: 0, color: c.neg, fontWeight: 700, cursor: "pointer", padding: 0 }}>remover print</button>}
+                <input ref={inputArquivo} type="file" accept="image/*" hidden onChange={(e) => usarArquivo(e.target.files?.[0])} />
+              </div>
+        )}
+
         {erro && <p style={{ margin: 0, padding: "10px 14px", borderRadius: 10, background: c.negBg, color: c.neg, fontWeight: 700, fontSize: 14 }}>{erro}</p>}
 
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 22, padding: "16px 20px", borderRadius: 16, background: th.resumeBg, border: `1px solid ${th.border}` }}>
@@ -312,7 +318,8 @@ export default function RegistroTrade({ th, contas: contasReais, trade, dataPadr
           {<div><Rotulo th={th}>Risco somado</Rotulo><p style={{ margin: "4px 0 0", fontFamily: MONO, fontSize: 17, fontWeight: 700 }}>R$ {Math.round(riscoTotal).toLocaleString("pt-BR")}</p></div>}
           <div style={{ marginLeft: "auto", display: "flex", gap: 10 }}>
             <button type="button" onClick={() => (passo === 1 ? onFechar() : setPasso(passo - 1))} style={{ minHeight: 44, padding: "0 18px", borderRadius: 12, border: `1px solid ${th.border2 || th.border}`, background: "none", color: th.textSub, fontSize: 14, fontWeight: 700, cursor: "pointer" }}>{passo === 1 ? "Cancelar" : "Voltar"}</button>
-            <button type="button" disabled={salvando} onClick={() => (passo < 3 ? setPasso(passo + 1) : gravar())} style={{ minHeight: 44, padding: "0 22px", borderRadius: 12, border: 0, background: th.accent, color: "#fff", fontSize: 14, fontWeight: 800, cursor: salvando ? "wait" : "pointer", opacity: salvando ? 0.7 : 1 }}>{salvando ? "Salvando…" : passo < 3 ? "Avançar" : "Gravar"}</button>
+            {passo === 1 && <button type="button" disabled={salvando} onClick={() => gravar(true)} style={{ minHeight: 44, padding: "0 18px", borderRadius: 12, border: `1px solid ${th.accent}`, background: "none", color: th.accent, fontSize: 14, fontWeight: 800, cursor: "pointer" }}>Salvar entrada</button>}
+            <button type="button" disabled={salvando} onClick={() => (passo < 2 ? setPasso(passo + 1) : gravar())} style={{ minHeight: 44, padding: "0 22px", borderRadius: 12, border: 0, background: th.accent, color: "#fff", fontSize: 14, fontWeight: 800, cursor: salvando ? "wait" : "pointer", opacity: salvando ? 0.7 : 1 }}>{salvando ? "Salvando…" : passo < 2 ? "Saída →" : "Gravar"}</button>
           </div>
         </div>
       </div>

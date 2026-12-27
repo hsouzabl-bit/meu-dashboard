@@ -8,7 +8,11 @@ export function reaisDoTrade(t, conta) {
   return (t.contas || []).filter((c) => !conta || c.conta === conta).reduce((s, c) => s + resultadoReais(t.resultadoPts || 0, c.ctts || 0), 0);
 }
 
-export function resumo(trades, conta) {
+export const emAberto = (t) => t.resultadoPts === null || t.resultadoPts === undefined || t.resultadoPts === "";
+
+// Trades em aberto (só a entrada registrada) ficam fora das contas até terem resultado.
+export function resumo(todos, conta) {
+  const trades = todos.filter((t) => !emAberto(t));
   const n = trades.length;
   const r = trades.reduce((s, t) => s + rDoTrade(t), 0);
   const reais = trades.reduce((s, t) => s + reaisDoTrade(t, conta), 0);
@@ -43,7 +47,8 @@ export function rotinaDoDia(dados, data) {
 }
 
 // Itens do checklist que falharam num conjunto de trades: [{nome, n}]
-export function falhasChecklist(trades) {
+export function falhasChecklist(todos) {
+  const trades = todos.filter((t) => !emAberto(t));
   return CHECKLIST.map((nome, i) => ({ nome, n: trades.filter((t) => t.checklist && t.checklist.length && !t.checklist[i]).length }));
 }
 
