@@ -5,15 +5,10 @@ import {
   hojeISO, somaDias, segundaDa, dataDe, fmtDataLonga, fmtDataCurta, MESES, pad,
 } from "./dados2027";
 import RegistroTrade from "./RegistroTrade";
+import { rDoTrade, reaisDoTrade, resumo } from "./calculos2027";
 import { cores, MONO, fmtR, fmtReais, corDe, Card, Rotulo, Pilula, Selo, corDaTag } from "./ui2027";
 
 const PERIODOS = [["dia", "Dia"], ["semana", "Semana"], ["mes", "Mês"], ["30d", "30 dias"], ["ano", "Ano"]];
-
-export const rDoTrade = (t) => (t.stopPts ? (Number(t.resultadoPts) || 0) / t.stopPts : 0);
-export function reaisDoTrade(t, conta) {
-  if (t.onde === "REPLAY") return 0;
-  return (t.contas || []).filter((c) => !conta || c.conta === conta).reduce((s, c) => s + resultadoReais(t.resultadoPts || 0, c.ctts || 0), 0);
-}
 
 function intervalo(periodo, ref) {
   if (periodo === "dia") return [ref, ref];
@@ -34,17 +29,6 @@ function andar(periodo, ref, dir) {
   if (periodo === "mes") { const d = dataDe(ref); d.setDate(1); d.setMonth(d.getMonth() + dir); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-01`; }
   if (periodo === "30d") return somaDias(ref, 30 * dir);
   return `${Number(ref.slice(0, 4)) + dir}-01-01`;
-}
-
-export function resumo(trades, conta) {
-  const n = trades.length;
-  const r = trades.reduce((s, t) => s + rDoTrade(t), 0);
-  const reais = trades.reduce((s, t) => s + reaisDoTrade(t, conta), 0);
-  const ganhos = trades.filter((t) => (t.resultadoPts || 0) > 0).length;
-  const perdas = trades.filter((t) => (t.resultadoPts || 0) < 0).length;
-  const itens = trades.reduce((s, t) => s + (t.precisao || 0), 0);
-  const limpos = trades.filter((t) => t.precisao === 5).length;
-  return { n, r, reais, ganhos, perdas, zeros: n - ganhos - perdas, acerto: n ? ganhos / n : 0, precisao: n ? itens / (5 * n) : null, limpos };
 }
 
 export default function Diario({ th }) {

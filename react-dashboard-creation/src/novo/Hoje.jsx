@@ -5,7 +5,7 @@ import {
 } from "./config2027";
 import { fmtDataLonga, MODO_LOCAL } from "./dados2027";
 import { useRotinaHoje, ehDiaUtil } from "./Rotina2027";
-import { rDoTrade, reaisDoTrade, resumo } from "./Diario";
+import { rDoTrade, resumo, contasDoDia, focoDaSemanaAtual } from "./calculos2027";
 import { cores, MONO, fmtR, fmtReais, corDe, Card, Rotulo, Pilula, inputStyle } from "./ui2027";
 
 const lerLS = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -17,6 +17,7 @@ export default function Hoje({ th, onIrPara }) {
   const { hoje, dia, itens, dados } = r;
   const contas = dados?.contas || [];
   const tradesHoje = (dados?.trades || []).filter((t) => t.data === hoje && t.onde !== "REPLAY");
+  const foco = focoDaSemanaAtual(dados, hoje);
 
   // lembrete do dia: uma vez por dia, botão travado por 20s
   const [lembrete, setLembrete] = useState(() => lerLS("lembrete_lido_" + hoje) !== "1");
@@ -56,14 +57,7 @@ export default function Hoje({ th, onIrPara }) {
   const pronto = preOk && pendOk;
 
   // por conta, hoje
-  const porConta = contas.map((k) => {
-    const ts = tradesHoje.filter((t) => (t.contas || []).some((x) => x.conta === k.conta));
-    const reais = ts.reduce((s, t) => s + reaisDoTrade(t, k.conta), 0);
-    const stops = ts.filter((t) => (t.resultadoPts || 0) < 0).length;
-    const max = k.maxTrades || 99;
-    // dia de fúria: mais trades que o máximo da conta e/ou perda além de 2R
-    return { ...k, reais, stops, n: ts.length, max, furia: ts.length > max || reais < -2 * k.r };
-  });
+  const porConta = contasDoDia(dados, hoje);
   const furia = porConta.some((k) => k.furia);
   const res = resumo(tradesHoje);
 
@@ -109,6 +103,13 @@ export default function Hoje({ th, onIrPara }) {
           {[["pre", "Pré-mercado"], ["pregao", "Pregão"], ["pos", "Pós-mercado"]].map(([id, l]) => <Pilula key={id} th={th} ativo={fase === id} onClick={() => setFase(id)}>{l}</Pilula>)}
         </div>
       </div>
+
+      {foco && (
+        <div style={{ padding: "14px 18px", borderRadius: 14, background: th.navActiveBg || th.resumeBg, border: `1px solid ${th.border2 || th.border}`, display: "flex", gap: 12, alignItems: "baseline", flexWrap: "wrap" }}>
+          <Rotulo th={th} style={{ color: th.accent }}>Foco da semana</Rotulo>
+          <span style={{ fontSize: 16, fontWeight: 700 }}>{foco}</span>
+        </div>
+      )}
 
       {fase === "pre" && (
         <>
@@ -219,6 +220,7 @@ export default function Hoje({ th, onIrPara }) {
             <ol style={{ margin: 0, paddingLeft: 26, display: "flex", flexDirection: "column", gap: 14, fontSize: 17, lineHeight: 1.55, color: th.textSub }}>
               {LEMBRETES.map(([b, resto], i) => <li key={i}><b style={{ color: th.text }}>{b}</b>{resto}</li>)}
             </ol>
+            {foco && <p style={{ margin: 0, padding: "14px 16px", borderRadius: 12, background: th.navActiveBg || th.resumeBg, fontSize: 16 }}><b style={{ color: th.accent }}>Foco da semana:</b> {foco}</p>}
             <button disabled={trava > 0} onClick={() => { gravarLS("lembrete_lido_" + hoje, "1"); setLembrete(false); }}
               style={{ ...btnPrim, minHeight: 52, background: trava > 0 ? th.border2 || th.border : th.accent, color: trava > 0 ? th.textMuted : "#fff", cursor: trava > 0 ? "not-allowed" : "pointer" }}>
               {trava > 0 ? `Leia com calma · ${trava}s` : "Li. Começar o dia"}

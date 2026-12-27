@@ -9,6 +9,9 @@ import Replays from './Replays';
 import Diario from './novo/Diario';
 import Hoje from './novo/Hoje';
 import Plano2027 from './novo/Plano2027';
+import Painel2027 from './novo/Painel2027';
+import Revisoes2027 from './novo/Revisoes2027';
+import Habitos2027 from './novo/Habitos2027';
 import { SeloRotina, AvisosRotina } from './novo/Rotina2027';
 
 const API_URL    = "https://script.google.com/macros/s/AKfycbwHp4j2xXWBeQF9OcLghTy8tvcNN6tvKNX8hyE_3Dq_Z9x5Sz5fp9UGIPVFkJ9LN4v-/exec";
@@ -682,6 +685,9 @@ export default function App(){
     {label:"Hoje",           icon:<Ico.Check     s={19} c="currentColor"/>, extra:<SeloRotina th={th}/>},
     {label:"Plano",          icon:<Ico.Clipboard s={19} c="currentColor"/>},
     {label:"Diário",         icon:<Ico.BookOpen  s={19} c="currentColor"/>},
+    {label:"Painel",         icon:<Ico.Trend     s={19} c="currentColor"/>},
+    {label:"Revisões",       icon:<Ico.Calendar  s={19} c="currentColor"/>},
+    {label:"Hábitos",        icon:<Ico.Target    s={19} c="currentColor"/>},
     {label:"Legado 2026",    icon:<Ico.Repeat    s={19} c="currentColor"/>},
   ];
   // abas de 2026, guardadas como estavam
@@ -699,6 +705,9 @@ const topNav = [
     if(activeNav === "Hoje") return caixa(<Hoje th={th} onIrPara={setActiveNav}/>);
     if(activeNav === "Plano") return caixa(<Plano2027 th={th}/>);
     if(activeNav === "Diário") return caixa(<Diario th={th}/>);
+    if(activeNav === "Painel") return caixa(<Painel2027 th={th}/>);
+    if(activeNav === "Revisões") return caixa(<Revisoes2027 th={th}/>);
+    if(activeNav === "Hábitos") return caixa(<Habitos2027 th={th}/>);
     if(activeNav === "Legado 2026") return (
       <div style={{flex:1,minWidth:0,display:"flex",flexDirection:"column"}}>
         <div style={{display:"flex",gap:6,flexWrap:"wrap",alignItems:"center",padding:"14px 28px 6px"}}>

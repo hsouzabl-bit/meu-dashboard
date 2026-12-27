@@ -13,7 +13,7 @@ export function linhaDia(dados, data) {
   return d ? { ...d, rotina: d.rotina || {}, links: d.links || [] } : { data, disposicao: "", sono: "", emocional: "", frase: "", intencao: "", rotina: {}, pptLink: "", revisaoGeral: "", links: [] };
 }
 
-function itensDoDia(dados, data) {
+export function itensDoDia(dados, data) {
   const dia = linhaDia(dados, data);
   const trades = (dados?.trades || []).filter((t) => t.data === data);
   const anterior = diaUtilAnterior(data);
