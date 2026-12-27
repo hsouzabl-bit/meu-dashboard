@@ -106,7 +106,7 @@ export async function recarregar2027() {
     }
     setEstado({ carregando: false, dados: normalizar(bruto) });
   } catch (e) {
-    setEstado({ carregando: false, erro: String(e.message || e) });
+    setEstado({ carregando: false, erro: "Não carregou a planilha: " + String(e.message || e) });
   }
 }
 
@@ -146,9 +146,23 @@ export async function excluirTrade(id) {
   setEstado({ dados: { ...d, trades: d.trades.filter((x) => x.id !== id) } });
 }
 
-export async function salvarDia(dia) { await post("saveDia", { dia }); atualizarLista("dias", "data", normalizarDia(dia)); }
-export async function salvarSemana(semana) { await post("saveSemana", { semana }); atualizarLista("semanas", "inicio", semana); }
-export async function salvarMelhoria(m) { const j = await post("saveMelhoria", { melhoria: m }); atualizarLista("melhorias", "id", { ...m, id: j.id }); return j.id; }
+// Gravação otimista: a tela muda na hora e a planilha é atualizada em segundo plano.
+// Se a planilha recusar, a tela volta ao que era.
+async function otimista(lista, chave, obj, acao, payload) {
+  const antes = estado.dados ? estado.dados[lista] : null;
+  atualizarLista(lista, chave, obj);
+  try { return await post(acao, payload); }
+  catch (e) {
+    if (antes) setEstado({ dados: { ...estado.dados, [lista]: antes }, erro: "Não salvou na planilha: " + (e.message || e) });
+    throw e;
+  }
+}
+export async function salvarDia(dia) { await otimista("dias", "data", normalizarDia(dia), "saveDia", { dia }); }
+export async function salvarSemana(semana) { await otimista("semanas", "inicio", semana, "saveSemana", { semana }); }
+export async function salvarMelhoria(m) {
+  if (m.id) { await otimista("melhorias", "id", m, "saveMelhoria", { melhoria: m }); return m.id; }
+  const j = await post("saveMelhoria", { melhoria: m }); atualizarLista("melhorias", "id", { ...m, id: j.id }); return j.id;
+}
 
 /* ───────── prints ───────── */
 

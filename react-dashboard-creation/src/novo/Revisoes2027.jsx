@@ -105,7 +105,7 @@ export default function Revisoes2027({ th }) {
             <span style={{ fontSize: 12, color: th.textMuted }}>semana {fmtDataCurta(mm.semana)}</span>
             {["aberta", "aprovada", "descartada"].map((st) => (
               <Pilula key={st} th={th} ativo={(mm.status || "aberta") === st} cor={st === "aprovada" ? c.pos : st === "descartada" ? c.neg : undefined}
-                onClick={() => salvarMelhoria({ ...mm, status: st })} style={{ minHeight: 32, fontSize: 12, padding: "0 10px" }}>{st}</Pilula>
+                onClick={() => salvarMelhoria({ ...mm, status: st }).catch(() => {})} style={{ minHeight: 32, fontSize: 12, padding: "0 10px" }}>{st}</Pilula>
             ))}
           </div>
         ))}

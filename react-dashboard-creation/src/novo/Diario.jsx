@@ -70,7 +70,7 @@ export default function Diario({ th }) {
           Modo de teste: o que você registrar aqui fica só neste navegador. Quando a planilha 2027 for ligada, os dados passam a ir pra lá.
         </p>
       )}
-      {erro && <p style={{ margin: 0, padding: "10px 14px", borderRadius: 10, background: c.negBg, color: c.neg, fontSize: 13, fontWeight: 700 }}>Não carregou a planilha: {erro}. <button onClick={recarregar2027} style={{ background: "none", border: 0, color: "inherit", textDecoration: "underline", cursor: "pointer", fontWeight: 800 }}>tentar de novo</button></p>}
+      {erro && <p style={{ margin: 0, padding: "10px 14px", borderRadius: 10, background: c.negBg, color: c.neg, fontSize: 13, fontWeight: 700 }}>{erro} <button onClick={recarregar2027} style={{ background: "none", border: 0, color: "inherit", textDecoration: "underline", cursor: "pointer", fontWeight: 800 }}>tentar de novo</button></p>}
 
       <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-end", gap: 14 }}>
         <div>

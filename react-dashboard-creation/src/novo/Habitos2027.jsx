@@ -105,7 +105,7 @@ function DiaHabitos({ th, c, dados, data, onFechar }) {
   const linha = linhaDia(dados, data);
   const alternar = (it) => {
     if (it.auto && it.feito && linha.rotina[it.id] !== true) return;
-    salvarDia({ ...linha, rotina: { ...linha.rotina, [it.id]: !(linha.rotina[it.id] === true) } });
+    salvarDia({ ...linha, rotina: { ...linha.rotina, [it.id]: !(linha.rotina[it.id] === true) } }).catch(() => {});
   };
   return (
     <>

@@ -49,11 +49,11 @@ export function useRotinaHoje(dataRef) {
     const it = itens.find((i) => i.id === id);
     const r = { ...dia.rotina, [id]: !(dia.rotina[id] === true) };
     if (it?.auto && it.feito && dia.rotina[id] !== true) return; // marcado pelo app: não desmarca na mão
-    await salvar({ rotina: r });
+    try { await salvar({ rotina: r }); } catch { /* a tela já voltou; o erro aparece no topo */ }
   }
   async function resolverOntem(id, valor) {
     const d = linhaDia(dados, anterior);
-    await salvarDia({ ...d, rotina: { ...d.rotina, [id]: valor === "fiz" ? true : "nao" } });
+    try { await salvarDia({ ...d, rotina: { ...d.rotina, [id]: valor === "fiz" ? true : "nao" } }); } catch { /* a tela já voltou */ }
   }
   return { hoje, dia, itens, feitos, total: itens.length, salvar, alternar, pendOntem, anterior, resolverOntem, dados };
 }

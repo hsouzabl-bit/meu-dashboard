@@ -3,7 +3,7 @@ import {
   ITENS_PRE, ITENS_POS, LEMBRETES, CARTA_STOP, PERGUNTA_DO_ZERO, PAUSA_STOP_MIN, CARTA_TRAVA_SEG, LEMBRETE_TRAVA_SEG,
   STOPS_POR_CONTA, CHECKLIST,
 } from "./config2027";
-import { fmtDataLonga, MODO_LOCAL } from "./dados2027";
+import { fmtDataLonga, MODO_LOCAL, useDados2027, recarregar2027 } from "./dados2027";
 import { useRotinaHoje, ehDiaUtil } from "./Rotina2027";
 import { rDoTrade, resumo, contasDoDia, focoDaSemanaAtual } from "./calculos2027";
 import { cores, MONO, fmtR, fmtReais, corDe, Card, Rotulo, Pilula, inputStyle } from "./ui2027";
@@ -14,6 +14,7 @@ const gravarLS = (k, v) => { try { localStorage.setItem(k, v); } catch { /* sem 
 export default function Hoje({ th, onIrPara }) {
   const c = cores(th);
   const r = useRotinaHoje();
+  const { erro } = useDados2027();
   const { hoje, dia, itens, dados } = r;
   const contas = dados?.contas || [];
   const tradesHoje = (dados?.trades || []).filter((t) => t.data === hoje && t.onde !== "REPLAY");
@@ -92,6 +93,7 @@ export default function Hoje({ th, onIrPara }) {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 18, color: th.text }}>
+      {erro && <p style={{ margin: 0, padding: "10px 14px", borderRadius: 10, background: c.negBg, color: c.neg, fontSize: 13, fontWeight: 700 }}>{erro} <button onClick={recarregar2027} style={{ background: "none", border: 0, color: "inherit", textDecoration: "underline", cursor: "pointer", fontWeight: 800 }}>recarregar</button></p>}
       {MODO_LOCAL && <p style={{ margin: 0, padding: "10px 14px", borderRadius: 10, background: c.ambBg, color: c.amb, fontSize: 13, fontWeight: 700 }}>Modo de teste: os dados ficam só neste navegador até a planilha 2027 ser ligada.</p>}
 
       <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-end", gap: 14 }}>
