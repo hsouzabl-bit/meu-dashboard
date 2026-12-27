@@ -137,3 +137,53 @@ export function calcularChecklist(t, contas) {
 }
 
 export const ERRO_TIPOS = ["Honesto", "Consciente"];
+
+/* ───────── Rotina do dia (Hoje) ───────── */
+
+export const ROTINA = [
+  { id: "checkin", grupo: "Pré-mercado", label: "Check-in", nota: "automático", auto: true },
+  { id: "ontem", grupo: "Pré-mercado", label: "Diário de ontem completo", nota: "automático", auto: true },
+  { id: "marc", grupo: "Pré-mercado", label: "Marcações: S/R, T/F e alvos" },
+  { id: "ctx", grupo: "Pré-mercado", label: "Melhores contextos do dia" },
+  { id: "vix", grupo: "Pré-mercado", label: "VIX e notícias" },
+  { id: "impl", grupo: "Pós-mercado", label: "Li a implementação da rotina de estudos", nota: "antes do almoço" },
+  { id: "diario", grupo: "Pós-mercado", label: "Diário de trades", nota: "14h30" },
+  { id: "video", grupo: "Pós-mercado", label: "Vídeo de fechamento", nota: "18h" },
+  { id: "ppt", grupo: "Pós-mercado", label: "PPT do dia", nota: "18h · pelo link", auto: true },
+  { id: "replay", grupo: "Estudos", label: "Replay" },
+  { id: "leit", grupo: "Estudos", label: "Leitura 1h" },
+  { id: "swing", grupo: "Estudos", label: "Swing trade" },
+  { id: "rev", grupo: "Semanal", label: "Revisão da semana", nota: "último dia útil", auto: true, soSexta: true },
+];
+export const ITENS_PRE = ["ontem", "marc", "ctx", "vix"];
+export const ITENS_POS = ["impl", "diario", "video", "ppt"];
+
+// Horários dos avisos (HH:MM)
+export const AVISOS = { diario: "14:30", fechamento: "18:00", checklist: "18:30" };
+export const PAUSA_STOP_MIN = 15;
+export const CARTA_TRAVA_SEG = 60;
+export const LEMBRETE_TRAVA_SEG = 20;
+
+export const LEMBRETES = [
+  ["Lembre-se: você é um FUNCIONÁRIO.", " Seu dever não é GANHAR, seu dever é SEGUIR AS REGRAS definidas pelo seu chefe, que já pensou em TUDO e fez isso em condições muito melhores às suas agora."],
+  ["Mantenha a leitura sempre baseada em PA ABT", ", seguindo a lógica de tendência em todos os TFs. Não invente moda."],
+  ["Busque se expor mais em dias onde os TFs conversam bem entre si", " e se proteger naqueles que sabe que são mais difíceis para você (canal estreito contra o M60, canais amplos CT, etc). Você não é obrigado a operar num dia que considere excessivamente difícil ou em que só veja trades de baixa probabilidade. 2R na semana em 2 trades é muito melhor que 2R em 8 trades."],
+  ["Tenha paciência.", " Para entrar, para segurar o trade, para sair dentro das regras, para não chutar o balde. Paciência é a maior virtude do trader vencedor e você já é um."],
+  ["Suporta o processo que você vai viver o sucesso.", ""],
+];
+
+export const CARTA_STOP = {
+  abertura: "Tomou stop? Beleza. Faz parte. Agora, calma. Dê 15min para digerir isso.",
+  paragrafos: [
+    "Lembra de out/26: mesmo um mês horrível, levaria 5R; com erros emocionais, virou -10R. Sempre que a mentalidade saiu de \"execução 100%\" e passou pra \"tanto faz, é tudo ou nada\", o resultado foi \"nada\".",
+    "Se bater o \"cansei de perder\", o dia acabou. Fecha a plataforma.",
+    "Você sabe operar: 7–8R por mês nos replays e três meses positivos seguidos. O que sustenta isso é paciência, um trade de cada vez.",
+    "Dia sem trade é resultado. Dia ruim com disciplina também é.",
+    "Se voltar, só no trade que, se stopar, você nem liga.",
+    "Levanta, faz o 3-2-6 e lê de novo.",
+  ],
+  assinatura: "— Você mesmo, num domingo de cabeça fria.",
+};
+
+export const PERGUNTA_DO_ZERO = "\"Se o dia estivesse no zero, eu faria essa operação, com essa mão e esse stop?\"";
+export const STOPS_POR_CONTA = 2;

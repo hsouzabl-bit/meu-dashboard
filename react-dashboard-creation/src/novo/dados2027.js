@@ -114,6 +114,7 @@ export function useDados2027() {
   const [s, setS] = useState(estado);
   useEffect(() => {
     ouvintes.add(setS);
+    setS(estado); // pega o que mudou entre o primeiro render e a inscrição
     if (!iniciado) { iniciado = true; recarregar2027(); }
     return () => ouvintes.delete(setS);
   }, []);
