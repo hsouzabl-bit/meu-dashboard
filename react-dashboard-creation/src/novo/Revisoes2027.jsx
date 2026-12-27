@@ -175,7 +175,8 @@ function GavetaDia({ th, c, dados, data, onFechar }) {
   const alterado = texto !== (linha.revisaoGeral || "") || JSON.stringify(links) !== JSON.stringify(linha.links || []);
   const [tomBg, tomBd] = { pos: [c.posBg, c.pos], amb: [c.ambBg, c.amb], neg: [c.negBg, c.neg], vazio: [th.resumeBg, th.border] }[r.n ? tomPrecisao(r.precisao) : "vazio"];
 
-  async function salvar() { setSalvando(true); try { await salvarDia({ ...linha, revisaoGeral: texto, links: links.filter((l) => l.url) }); onFechar(); } finally { setSalvando(false); } }
+  const [falhou, setFalhou] = useState(false);
+  async function salvar() { setSalvando(true); setFalhou(false); try { await salvarDia({ ...linha, revisaoGeral: texto, links: links.filter((l) => l.url) }); onFechar(); } catch { setFalhou(true); } finally { setSalvando(false); } }
 
   return (
     <div onClick={onFechar} style={{ position: "fixed", inset: 0, zIndex: 220, background: "rgba(0,0,0,0.6)", display: "flex", justifyContent: "flex-end" }}>
@@ -240,7 +241,8 @@ function GavetaDia({ th, c, dados, data, onFechar }) {
 
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <button disabled={!alterado || salvando} onClick={salvar} style={{ flex: 1, minHeight: 48, borderRadius: 12, border: 0, background: th.accent, color: "#fff", fontSize: 15, fontWeight: 800, cursor: "pointer", opacity: alterado ? 1 : 0.5 }}>{salvando ? "Salvando…" : "Salvar revisão do dia"}</button>
-          {alterado && <span style={{ fontSize: 13, fontWeight: 700, color: c.amb }}>alterações não salvas</span>}
+          {falhou ? <span style={{ fontSize: 13, fontWeight: 700, color: c.neg }}>Não salvou. Tenta de novo.</span>
+            : alterado && <span style={{ fontSize: 13, fontWeight: 700, color: c.amb }}>alterações não salvas</span>}
         </div>
       </div>
       {editando && (
@@ -270,8 +272,9 @@ function RevisaoSemana({ th, c, dados, inicio, onVoltar, onAbrirDia, diaAberto, 
   const [salvando, setSalvando] = useState(false);
   const revisada = linha.revisada === "sim";
 
+  const [retorno, setRetorno] = useState(null);
   async function salvar() {
-    setSalvando(true);
+    setSalvando(true); setRetorno(null);
     try {
       await salvarSemana({ ...linha, ...form, revisada: "sim" });
       const q4 = (form.q4 || "").trim();
@@ -280,7 +283,8 @@ function RevisaoSemana({ th, c, dados, inicio, onVoltar, onAbrirDia, diaAberto, 
         await salvarMelhoria({ ...(existente || {}), semana: inicio, texto: q4, status: existente?.status || "aberta" });
       }
       setF(null);
-    } finally { setSalvando(false); }
+      setRetorno({ ok: true, txt: `Salvo na planilha às ${new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })} ✓` });
+    } catch { setRetorno({ ok: false, txt: "Não salvou. Tenta de novo." }); } finally { setSalvando(false); }
   }
 
   const tint = (tom) => ({ pos: [c.posBg, c.pos + "55"], amb: [c.ambBg, c.amb + "55"], neg: [c.negBg, c.neg + "55"], vazio: [th.resumeBg, th.border] }[tom]);
@@ -364,7 +368,8 @@ function RevisaoSemana({ th, c, dados, inicio, onVoltar, onAbrirDia, diaAberto, 
           <input value={form.foco || ""} onChange={(e) => setF({ ...form, foco: e.target.value })} style={{ ...inputStyle(th), minHeight: 48 }} />
         </label>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          {alterado && <span style={{ fontSize: 13, fontWeight: 700, color: c.amb }}>alterações não salvas</span>}
+          {alterado ? <span style={{ fontSize: 13, fontWeight: 700, color: c.amb }}>alterações não salvas</span>
+            : retorno && <span style={{ fontSize: 13, fontWeight: 700, color: retorno.ok ? c.pos : c.neg }}>{retorno.txt}</span>}
           <button disabled={salvando} onClick={salvar} style={{ minHeight: 48, padding: "0 22px", borderRadius: 12, border: 0, background: th.accent, color: "#fff", fontSize: 15, fontWeight: 800, cursor: "pointer" }}>{salvando ? "Salvando…" : "Salvar revisão da semana"}</button>
         </div>
       </Card>

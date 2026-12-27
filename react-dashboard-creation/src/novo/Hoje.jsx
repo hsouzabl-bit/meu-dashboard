@@ -35,7 +35,15 @@ export default function Hoje({ th, onIrPara }) {
   const f = form || { disposicao: dia.disposicao, sono: dia.sono, emocional: dia.emocional, frase: dia.frase, intencao: dia.intencao };
   const alterado = !!form;
   const [salvando, setSalvando] = useState(false);
-  async function salvarCheckin() { setSalvando(true); try { await r.salvar({ ...f }); setForm(null); } finally { setSalvando(false); } }
+  const [retorno, setRetorno] = useState(null); // { ok, txt }
+  const hora = () => new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  async function salvarCheckin() {
+    setSalvando(true); setRetorno(null);
+    try { await r.salvar({ ...f }); setForm(null); setRetorno({ ok: true, txt: `Salvo na planilha às ${hora()} ✓` }); }
+    catch (e) { setRetorno({ ok: false, txt: "Não salvou. Tenta de novo." }); }
+    finally { setSalvando(false); }
+  }
+  const checkinSalvo = !!(dia.disposicao && dia.emocional);
 
   // pausa depois do stop
   const [pausaAte, setPausaAte] = useState(() => Number(lerLS("pausa_stop_ate") || 0));
@@ -141,8 +149,10 @@ export default function Hoje({ th, onIrPara }) {
               </div>
               <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 14, fontWeight: 700 }}>Intenção do dia<textarea rows={2} value={f.intencao || ""} onChange={(e) => setForm({ ...f, intencao: e.target.value })} style={{ ...inputStyle(th), padding: 12, resize: "vertical" }} /></label>
               <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                <button disabled={!alterado || salvando} onClick={salvarCheckin} style={{ ...btnPrim, opacity: alterado ? 1 : 0.5 }}>{salvando ? "Salvando…" : "Salvar check-in"}</button>
-                {alterado && <span style={{ fontSize: 13, fontWeight: 700, color: c.amb }}>alterações não salvas</span>}
+                <button disabled={!alterado || salvando} onClick={salvarCheckin} style={{ ...btnPrim, opacity: alterado ? 1 : 0.5 }}>{salvando ? "Salvando…" : !alterado && checkinSalvo ? "Check-in salvo ✓" : "Salvar check-in"}</button>
+                {alterado ? <span style={{ fontSize: 13, fontWeight: 700, color: c.amb }}>alterações não salvas</span>
+                  : retorno ? <span style={{ fontSize: 13, fontWeight: 700, color: retorno.ok ? c.pos : c.neg }}>{retorno.txt}</span>
+                  : checkinSalvo ? <span style={{ fontSize: 13, color: th.textMuted }}>já está na planilha (aba Dias)</span> : null}
               </div>
             </Card>
             <Card th={th} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
