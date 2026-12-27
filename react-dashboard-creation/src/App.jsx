@@ -6,6 +6,7 @@ import Objetivos from "./Objetivos";
 import PlanoTrade from './PlanoTrade';
 import Habitos from './Habitos';
 import Replays from './Replays';
+import Diario from './novo/Diario';
 
 const API_URL    = "https://script.google.com/macros/s/AKfycbwHp4j2xXWBeQF9OcLghTy8tvcNN6tvKNX8hyE_3Dq_Z9x5Sz5fp9UGIPVFkJ9LN4v-/exec";
 const API_DIARIO = "https://script.google.com/macros/s/AKfycbw8RZBDKmZSLJy14PpP0enu05KR0nbPhavtg_m0ZOTnjvHPgBaFT8hzoByu8nKdiRT5/exec";
@@ -674,6 +675,7 @@ export default function App(){
   const modoDia = !!detalhe;
 
   const navItems = [
+    {label:"Diário 2027",    icon:<Ico.Clipboard s={19} c="currentColor"/>},
     {label:"Dashboard",      icon:<Ico.Target    s={19} c="currentColor"/>},
     {label:"Revisões",       icon:<Ico.Calendar  s={19} c="currentColor"/>},
     {label:"Hábitos",        icon:<Ico.Check     s={19} c="currentColor"/>},
@@ -692,6 +694,11 @@ const topNav = [
   ];
 
   const renderMain = () => {
+    if(activeNav === "Diário 2027") return (
+      <div style={{flex:1,minWidth:0,overflowY:"auto",padding:"24px 28px 60px",boxSizing:"border-box"}}>
+        <Diario th={th}/>
+      </div>
+    );
     if(activeNav === "Estatísticas") return (
       <div style={{flex:1,minWidth:0}}>
         <Estatisticas th={th} dark={dark} setDark={setDark} dadosCache={dadosDiario} otsCache={dadosOts} loadingCache={loadingDiario} onRecarregar={carregarDiario}/>
