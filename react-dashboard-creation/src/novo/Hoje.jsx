@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   ITENS_PRE, ITENS_POS, LEMBRETES, CARTA_STOP, PERGUNTA_DO_ZERO, PAUSA_STOP_MIN, CARTA_TRAVA_SEG, LEMBRETE_TRAVA_SEG,
-  STOPS_POR_CONTA, CHECKLIST,
+  STOPS_POR_CONTA, CHECKLIST, LEMBRETE_PREGAO,
 } from "./config2027";
 import { fmtDataLonga, MODO_LOCAL, useDados2027, recarregar2027 } from "./dados2027";
 import { useRotinaHoje, ehDiaUtil } from "./Rotina2027";
@@ -174,7 +174,7 @@ export default function Hoje({ th, onIrPara }) {
       {fase === "pregao" && (
         <>
           <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12, padding: "14px 18px", borderRadius: 14, background: th.navActiveBg || th.resumeBg, border: `1px solid ${th.border2 || th.border}` }}>
-            <p style={{ margin: 0, flex: "1 1 320px", fontSize: 16, fontWeight: 800, lineHeight: 1.4 }}>{PERGUNTA_DO_ZERO}</p>
+            <p style={{ margin: 0, flex: "1 1 320px", fontSize: 16, fontWeight: 600, lineHeight: 1.45 }}><b style={{ color: th.accent }}>{LEMBRETE_PREGAO[0]}</b>{LEMBRETE_PREGAO[1]}</p>
             <button onClick={registrarStop} style={{ minHeight: 44, padding: "0 18px", borderRadius: 12, border: `1px solid ${c.neg}66`, background: c.negBg, color: c.neg, fontSize: 14, fontWeight: 800, cursor: "pointer" }}>Tomei um stop</button>
           </div>
           {restante > 0 && !carta && (

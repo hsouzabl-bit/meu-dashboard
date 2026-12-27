@@ -216,4 +216,6 @@ export const CARTA_STOP = {
 };
 
 export const PERGUNTA_DO_ZERO = "\"Se o dia estivesse no zero, eu faria essa operação, com essa mão e esse stop?\"";
+// Lembrete fixo da aba Pregão
+export const LEMBRETE_PREGAO = ["Funcionário:", " está no plano, com todas as regras e pelo menos 2 filtros? Se stopar aqui, eu nem ligo? Paciência, sempre."];
 export const STOPS_POR_CONTA = 2;
