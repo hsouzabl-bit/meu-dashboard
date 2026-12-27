@@ -60,7 +60,9 @@ export default function Hoje({ th, onIrPara }) {
     const ts = tradesHoje.filter((t) => (t.contas || []).some((x) => x.conta === k.conta));
     const reais = ts.reduce((s, t) => s + reaisDoTrade(t, k.conta), 0);
     const stops = ts.filter((t) => (t.resultadoPts || 0) < 0).length;
-    return { ...k, reais, stops, furia: reais < -2 * k.r || stops > STOPS_POR_CONTA };
+    const max = k.maxTrades || 99;
+    // dia de fúria: mais trades que o máximo da conta e/ou perda além de 2R
+    return { ...k, reais, stops, n: ts.length, max, furia: ts.length > max || reais < -2 * k.r };
   });
   const furia = porConta.some((k) => k.furia);
   const res = resumo(tradesHoje);
@@ -72,7 +74,7 @@ export default function Hoje({ th, onIrPara }) {
     `Trades: ${res.n} (${res.ganhos} G · ${res.perdas} L · ${res.zeros} 0x0) · R do dia ${fmtR(res.r)}`,
     `Precisão ${res.n ? `${tradesHoje.reduce((s, t) => s + (t.precisao || 0), 0)}/${5 * res.n}` : "—"} · trades limpos ${res.limpos}/${res.n} · dia de fúria: ${furia ? "sim" : "não"}`,
     ...tradesHoje.sort((a, b) => (a.hora > b.hora ? 1 : -1)).map((t) => `  ${t.hora} ${t.setup} ${t.direcao} ${t.tag} · ${fmtR(rDoTrade(t))} · ${t.precisao}/5${t.precisao < 5 ? ` (falhou: ${CHECKLIST.filter((_, i) => t.checklist && !t.checklist[i]).join(", ")})` : ""}`),
-    `Contas: ${porConta.map((k) => `${k.conta} ${fmtReais(k.reais)} (${k.stops}/${STOPS_POR_CONTA} stops)`).join(" · ")}`,
+    `Contas: ${porConta.map((k) => `${k.conta} ${fmtReais(k.reais)} (${k.n}/${k.max} trades · ${k.stops}/${STOPS_POR_CONTA} stops)`).join(" · ")}`,
     `Rotina: ${r.feitos}/${r.total}${itens.filter((i) => !i.feito).length ? ` · faltou: ${itens.filter((i) => !i.feito).map((i) => i.label).join(", ")}` : ""}`,
     dia.pptLink ? `PPT: ${dia.pptLink}` : null,
   ].filter(Boolean).join("\n");
@@ -171,7 +173,8 @@ export default function Hoje({ th, onIrPara }) {
               <Card key={k.conta} th={th} style={{ display: "flex", flexDirection: "column", gap: 10, padding: 18, borderColor: k.furia ? c.neg : th.border }}>
                 <div style={{ display: "flex", justifyContent: "space-between" }}><strong>{k.conta}</strong><span style={{ fontSize: 13, color: th.textMuted }}>R: R$ {k.r}</span></div>
                 <div style={{ display: "flex", justifyContent: "space-between", fontFamily: MONO, fontSize: 15 }}>
-                  <span style={{ color: k.stops >= STOPS_POR_CONTA ? c.neg : th.text }}>stops {k.stops}/{STOPS_POR_CONTA}</span>
+                  <span style={{ color: k.n >= k.max ? c.neg : th.text }}>trades {k.n}/{k.max}</span>
+                  <span style={{ color: k.stops >= STOPS_POR_CONTA ? c.neg : th.textSub }}>stops {k.stops}/{STOPS_POR_CONTA}</span>
                   <span style={{ color: corDe(k.reais, c, th) }}>{fmtReais(k.reais)}</span>
                 </div>
               </Card>

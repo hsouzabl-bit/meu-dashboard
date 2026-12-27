@@ -2,10 +2,10 @@
 // Tudo que o app precisa saber do plano fica aqui: mudou o plano, muda só este arquivo.
 
 export const CONTAS_PADRAO = [
-  { conta: "Real",     r: 100, soMesas: false, maxCtts: 2 },
-  { conta: "MIDE 4",   r: 300, soMesas: false },
-  { conta: "MIDE 5",   r: 750, soMesas: true },
-  { conta: "Teste 2k", r: 300, soMesas: true },
+  { conta: "Real",     r: 100, soMesas: false, maxCtts: 2, maxTrades: 3 },
+  { conta: "MIDE 4",   r: 300, soMesas: false, maxTrades: 3 },
+  { conta: "MIDE 5",   r: 750, soMesas: true,  maxTrades: 5 },
+  { conta: "Teste 2k", r: 300, soMesas: true,  maxTrades: 5 },
 ];
 
 // Onde o trade entrou
