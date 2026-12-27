@@ -5,7 +5,6 @@ import { segundaDa, somaDias, dataDe, hojeISO } from "./dados2027";
 
 export const rDoTrade = (t) => (t.stopPts ? (Number(t.resultadoPts) || 0) / t.stopPts : 0);
 export function reaisDoTrade(t, conta) {
-  if (t.onde === "REPLAY") return 0;
   return (t.contas || []).filter((c) => !conta || c.conta === conta).reduce((s, c) => s + resultadoReais(t.resultadoPts || 0, c.ctts || 0), 0);
 }
 

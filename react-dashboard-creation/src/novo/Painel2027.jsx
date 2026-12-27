@@ -37,7 +37,7 @@ export default function Painel2027({ th }) {
     .filter((t) => (conta === "Replay" ? t.onde === "REPLAY" : t.onde !== "REPLAY"))
     .filter((t) => conta === "Total" || conta === "Replay" || (t.contas || []).some((k) => k.conta === conta))
     .sort((a, b) => (a.data + a.hora > b.data + b.hora ? 1 : -1)), [dados, ini, fim, conta]);
-  const contaFin = conta === "Total" || conta === "Replay" ? null : conta;
+  const contaFin = conta === "Total" ? null : conta;
   const r = resumo(trades, contaFin);
 
   const dias = diasUteis(ini, fim < hoje ? fim : hoje);
@@ -93,7 +93,7 @@ export default function Painel2027({ th }) {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(160px, 100%), 1fr))", gap: 10 }}>
         <Kpi th={th} rot="Trades" v={String(r.n)} sub={`${r.ganhos}G · ${r.perdas}L · ${r.zeros} 0x0`} />
         <Kpi th={th} rot="Acerto" v={r.n ? Math.round(r.acerto * 100) + "%" : "—"} />
-        {conta !== "Replay" && <Kpi th={th} rot={contaFin ? `Resultado ${contaFin}` : "Resultado total"} v={fmtReais(r.reais)} cor={corDe(r.reais, c, th)} />}
+        {<Kpi th={th} rot={contaFin ? `Resultado ${contaFin}` : "Resultado total"} v={fmtReais(r.reais)} cor={corDe(r.reais, c, th)} />}
         <Kpi th={th} rot="R médio por trade" v={r.n ? fmtR(r.r / r.n) : "—"} cor={corDe(r.r, c, th)} />
       </div>
 

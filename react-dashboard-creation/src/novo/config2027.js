@@ -9,6 +9,9 @@ export const CONTAS_PADRAO = [
   { conta: "Teste 2k", r: 300, soMesas: true,  maxTrades: 5, meta: 2000, metaRotulo: "para aprovar" },
 ];
 
+// Conta de replay: separada das metas, mas com financeiro (R de R$300, como sempre nos replays)
+export const REPLAY_CONTA = { conta: "Replay", r: 300, soMesas: true, replay: true };
+
 // Onde o trade entrou
 export const ONDE = [
   { id: "TODAS",  label: "Todas",     tag: "TODAS" },
@@ -154,7 +157,7 @@ export function calcularChecklist(t, contas, tradesDoDia = []) {
   const s = SETUPS.find((x) => x.nome === t.setup);
   const tag = calcularTag(t.setup, t.regras, t.filtros);
   const stops = [Number(t.stopPts), ...(t.contas || []).map((c) => Number(c.stop))].filter((x) => x > 0);
-  const cheio = t.onde === "REPLAY" || (t.contas || []).every((c) => {
+  const cheio = (t.contas || []).every((c) => {
     const cfg = contas.find((x) => x.conta === c.conta);
     return !cfg || Number(c.ctts) === cttsPadrao(cfg, c.stop || t.stopPts, fatorR(cfg, t, tradesDoDia));
   });

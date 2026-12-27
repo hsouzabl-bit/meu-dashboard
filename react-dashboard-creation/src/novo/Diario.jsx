@@ -54,7 +54,7 @@ export default function Diario({ th, fixoHoje = false }) {
       .sort((a, b) => (a.data + a.hora < b.data + b.hora ? 1 : -1));
   }, [dados, ini, fim, conta, filtroSetup]);
 
-  const contaFin = conta === "Total" || conta === "Replay" ? null : conta;
+  const contaFin = conta === "Total" ? null : conta;
   const res = resumo(trades, contaFin);
   const porSetup = useMemo(() => {
     const m = new Map();
@@ -111,7 +111,7 @@ export default function Diario({ th, fixoHoje = false }) {
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(150px, 100%), 1fr))", gap: 10 }}>
         <Kpi th={th} rot="R" valor={fmtR(res.r)} cor={corDe(res.r, c, th)} sub={`${res.n} trade${res.n === 1 ? "" : "s"}`} />
-        {conta !== "Replay" && <Kpi th={th} rot={contaFin ? `Resultado ${contaFin}` : "Resultado total"} valor={fmtReais(res.reais)} cor={corDe(res.reais, c, th)} sub="todas as contas somadas" subOculto={!!contaFin} />}
+        {<Kpi th={th} rot={contaFin ? `Resultado ${contaFin}` : "Resultado total"} valor={fmtReais(res.reais)} cor={corDe(res.reais, c, th)} sub="todas as contas somadas" subOculto={!!contaFin} />}
         <Kpi th={th} rot="Acerto" valor={res.n ? Math.round(res.acerto * 100) + "%" : "—"} sub={`${res.ganhos}G · ${res.perdas}L · ${res.zeros} 0x0`} />
         <Kpi th={th} rot="Precisão" valor={res.precisao === null ? "—" : Math.round(res.precisao * 100) + "%"} cor={res.precisao === 1 ? c.pos : res.precisao !== null && res.precisao < 0.8 ? c.neg : th.text} sub={`${res.limpos} de ${res.n} limpos`} />
       </div>
@@ -186,7 +186,7 @@ function LinhaTrade({ th, c, t, contaFin, mostrarData, aberto, onAbrir, onEditar
         {onde && <Selo texto={onde.tag} cor={th.textSub} fundo={th.resumeBg} style={{ border: `1px solid ${th.border}` }} />}
         <span style={{ marginLeft: "auto", display: "flex", gap: 18, alignItems: "baseline", fontFamily: MONO }}>
           <span style={{ fontSize: 13, color: t.precisao === 5 ? c.pos : c.amb }}>{t.precisao}/5</span>
-          {t.onde !== "REPLAY" && <span style={{ fontSize: 14, color: corDe(reais, c, th), minWidth: 90, textAlign: "right" }}>{fmtReais(reais)}</span>}
+          <span style={{ fontSize: 14, color: corDe(reais, c, th), minWidth: 90, textAlign: "right" }}>{fmtReais(reais)}</span>
           <span style={{ fontSize: 17, fontWeight: 700, color: corDe(r, c, th), minWidth: 64, textAlign: "right" }}>{fmtR(r)}</span>
         </span>
       </button>
@@ -213,7 +213,7 @@ export function PainelTrade({ th, c, t, onEditar }) {
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         {linha("Stop · alvo · resultado", `${t.stopPts ?? "—"} · ${t.alvoPts ?? "—"} · ${t.resultadoPts ?? "—"} pts`)}
         {linha("MEN · MEP", t.men !== null || t.mep !== null ? `${t.men ?? "—"} · ${t.mep ?? "—"} pts` : "")}
-        {t.onde !== "REPLAY" && linha("Contas", (t.contas || []).map((k) => `${k.conta} ${k.ctts}ctt (${fmtReais(resultadoReais(t.resultadoPts || 0, k.ctts))})`).join(" · "))}
+        {linha("Contas", (t.contas || []).map((k) => `${k.conta} ${k.ctts}ctt (${fmtReais(resultadoReais(t.resultadoPts || 0, k.ctts))})`).join(" · "))}
         {setup && linha("Filtros", setup.filtros.filter((_, i) => t.filtros?.[i]).join(" · ") || "nenhum")}
         {linha("Emocional", (t.emocional || []).join(", "))}
         {linha("Saída", [t.saidaDetalhe, t.rxr].filter(Boolean).join(" · "))}

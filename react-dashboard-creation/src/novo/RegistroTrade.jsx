@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import {
   SETUPS, FORA_DO_PLANO, ONDE, EMOCIONAL, SAIDA_PASSIVA, SAIDA_ATIVA, RXR, CHECKLIST, ERRO_TIPOS,
-  cttsPadrao, riscoReais, resultadoReais, calcularTag, calcularChecklist, fatorR,
+  cttsPadrao, riscoReais, resultadoReais, calcularTag, calcularChecklist, fatorR, REPLAY_CONTA,
 } from "./config2027";
 import { salvarTrade, enviarPrint, carregarPrint, comprimirImagem, fmtDataLonga } from "./dados2027";
 import { cores, MONO, fmtR, fmtReais, corDe, Rotulo, Pilula, Selo, corDaTag, inputStyle, useMobile } from "./ui2027";
 
 function contasDoOnde(onde, contas) {
-  if (onde === "REPLAY") return [];
+  if (onde === "REPLAY") return [REPLAY_CONTA];
   if (onde === "MESAS") return contas.filter((c) => c.soMesas);
   return contas;
 }
@@ -21,7 +21,8 @@ function novoTrade(data, contas) {
   };
 }
 
-export default function RegistroTrade({ th, contas, trade, dataPadrao, onFechar, onSalvo, todosTrades = [] }) {
+export default function RegistroTrade({ th, contas: contasReais, trade, dataPadrao, onFechar, onSalvo, todosTrades = [] }) {
+  const contas = [...contasReais, REPLAY_CONTA];
   const c = cores(th);
   const mobile = useMobile();
   const [t, setT] = useState(() => {
@@ -67,7 +68,7 @@ export default function RegistroTrade({ th, contas, trade, dataPadrao, onFechar,
   const tradesDoDia = todosTrades.filter((x) => x.data === t.data && x.onde !== "REPLAY");
   // contas ativas conforme "onde entrou"
   const ativas = contasDoOnde(t.onde, contas).map((k) => k.conta);
-  const linhasContas = contas.map((k) => {
+  const linhasContas = (t.onde === "REPLAY" ? [REPLAY_CONTA] : contasReais).map((k) => {
     const v = t.contas.find((x) => x.conta === k.conta) || { conta: k.conta };
     const stop = Number(v.stop) || Number(t.stopPts) || 0;
     const fator = fatorR(k, t, tradesDoDia);
@@ -165,7 +166,7 @@ export default function RegistroTrade({ th, contas, trade, dataPadrao, onFechar,
               </div>
             </div>
 
-            {t.onde !== "REPLAY" && (
+            {(
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(210px, 100%), 1fr))", gap: 10 }}>
                 {linhasContas.map((l) => (
                   <div key={l.cfg.conta} style={{ padding: 14, borderRadius: 12, background: l.ativa ? th.resumeBg : th.bg, border: `1px solid ${l.ativa ? th.border2 || th.border : th.border}`, opacity: l.ativa ? 1 : 0.5, display: "flex", flexDirection: "column", gap: 10 }}>
@@ -193,7 +194,7 @@ export default function RegistroTrade({ th, contas, trade, dataPadrao, onFechar,
                 ))}
               </div>
             )}
-            {t.onde === "REPLAY" && <p style={{ margin: 0, fontSize: 14, color: th.textSub }}>Replay conta só em R, sem financeiro.</p>}
+            {t.onde === "REPLAY" && <p style={{ margin: 0, fontSize: 13, color: th.textMuted }}>Replay fica fora das metas e dos números ao vivo; aparece no botão Replay do Diário e do Painel.</p>}
           </div>
         )}
 
@@ -307,8 +308,8 @@ export default function RegistroTrade({ th, contas, trade, dataPadrao, onFechar,
 
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 22, padding: "16px 20px", borderRadius: 16, background: th.resumeBg, border: `1px solid ${th.border}` }}>
           <div><Rotulo th={th}>R do trade</Rotulo><p style={{ margin: "4px 0 0", fontFamily: MONO, fontSize: 22, fontWeight: 700, color: corDe(rTrade, c, th) }}>{stopN ? fmtR(rTrade) : "—"}</p></div>
-          {t.onde !== "REPLAY" && <div><Rotulo th={th}>Resultado total</Rotulo><p style={{ margin: "4px 0 0", fontFamily: MONO, fontSize: 22, fontWeight: 700, color: corDe(totalReais, c, th) }}>{fmtReais(totalReais)}</p></div>}
-          {t.onde !== "REPLAY" && <div><Rotulo th={th}>Risco somado</Rotulo><p style={{ margin: "4px 0 0", fontFamily: MONO, fontSize: 17, fontWeight: 700 }}>R$ {Math.round(riscoTotal).toLocaleString("pt-BR")}</p></div>}
+          {<div><Rotulo th={th}>Resultado total</Rotulo><p style={{ margin: "4px 0 0", fontFamily: MONO, fontSize: 22, fontWeight: 700, color: corDe(totalReais, c, th) }}>{fmtReais(totalReais)}</p></div>}
+          {<div><Rotulo th={th}>Risco somado</Rotulo><p style={{ margin: "4px 0 0", fontFamily: MONO, fontSize: 17, fontWeight: 700 }}>R$ {Math.round(riscoTotal).toLocaleString("pt-BR")}</p></div>}
           <div style={{ marginLeft: "auto", display: "flex", gap: 10 }}>
             <button type="button" onClick={() => (passo === 1 ? onFechar() : setPasso(passo - 1))} style={{ minHeight: 44, padding: "0 18px", borderRadius: 12, border: `1px solid ${th.border2 || th.border}`, background: "none", color: th.textSub, fontSize: 14, fontWeight: 700, cursor: "pointer" }}>{passo === 1 ? "Cancelar" : "Voltar"}</button>
             <button type="button" disabled={salvando} onClick={() => (passo < 3 ? setPasso(passo + 1) : gravar())} style={{ minHeight: 44, padding: "0 22px", borderRadius: 12, border: 0, background: th.accent, color: "#fff", fontSize: 14, fontWeight: 800, cursor: salvando ? "wait" : "pointer", opacity: salvando ? 0.7 : 1 }}>{salvando ? "Salvando…" : passo < 3 ? "Avançar" : "Gravar"}</button>
