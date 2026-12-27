@@ -220,3 +220,10 @@ export const PERGUNTA_DO_ZERO = "\"Se o dia estivesse no zero, eu faria essa ope
 // Lembrete fixo da aba Pregão
 export const LEMBRETE_PREGAO = ["Funcionário:", " está no plano, com todas as regras e pelo menos 2 filtros? Se stopar aqui, eu nem ligo?"];
 export const STOPS_POR_CONTA = 2;
+
+// Implementação da rotina de estudos (lida todo dia antes do almoço). Mesmo texto do plano.
+export const IMPLEMENTACAO = {
+  porque: "Eu saí de uma carreira em que eu sabia entregar, e escolhi o trading porque sei que meu propósito de vida é ter AUTONOMIA e LIBERDADE. Março de 2027 é quando eu defino se continuo dando uma chance para mim nesta atividade, e quero chegar lá sabendo que fiz tudo o que estava ao meu alcance, não com a dúvida de \"e se eu tivesse estudado de verdade?\". Minha leitura já é forte. O que separa o trader que eu sou do que eu quero ser é a execução consistente, e isso não vem de talento, vem de repetição deliberada todo dia. Estudar não é tarefa extra: é o trabalho. Um funcionário não escolhe ir trabalhar só nos dias bons.",
+  obstaculos: ["Um dia ruim.", "Preguiça ou cansaço mental."],
+  seAcontecer: "O mínimo: escolher 1 das atividades e começar. Me dar 10 minutos nela, mesmo que seja à força. Lembrar que todo trabalho tem partes negativas e que, no meu caso, EU defini essa rotina porque ela FAZ SENTIDO para eu VENCER nesta atividade.",
+};

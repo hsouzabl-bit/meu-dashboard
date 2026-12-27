@@ -1,6 +1,6 @@
 // Rotina do dia: o contador "x/y" que aparece em todas as abas, os avisos por horário e as pendências de ontem.
 import { useEffect, useState } from "react";
-import { ROTINA, AVISOS } from "./config2027";
+import { ROTINA, AVISOS, IMPLEMENTACAO } from "./config2027";
 import { useDados2027, salvarDia, hojeISO, somaDias, segundaDa, dataDe } from "./dados2027";
 import { cores, Rotulo, inputStyle } from "./ui2027";
 
@@ -61,6 +61,14 @@ export function useRotinaHoje(dataRef) {
 /* ───────── contador do menu + popover + avisos (montado uma vez no App) ───────── */
 
 let abrirPopoverExterno = () => {};
+let abrirImplExterno = () => {};
+// Botão "ler" do item da implementação: abre o texto por cima de qualquer aba.
+export function BotaoLerImpl({ th }) {
+  return (
+    <button type="button" onClick={(e) => { e.preventDefault(); e.stopPropagation(); abrirImplExterno(); }}
+      style={{ minHeight: 32, padding: "0 12px", borderRadius: 8, border: `1px solid ${th.accent}`, background: "transparent", color: th.accent, fontSize: 12, fontWeight: 800, cursor: "pointer", fontFamily: "inherit" }}>ler</button>
+  );
+}
 export function SeloRotina({ th }) {
   const { feitos, total, hoje } = useRotinaHoje();
   const c = cores(th);
@@ -94,6 +102,8 @@ export function AvisosRotina({ th, onIrPara }) {
   const [link, setLink] = useState("");
   const [salvando, setSalvando] = useState(false);
   abrirPopoverExterno = () => setPopover((x) => !x);
+  const [impl, setImpl] = useState(false);
+  abrirImplExterno = () => { setPopover(false); setImpl(true); };
 
   useEffect(() => { const t = setInterval(() => setRelogio(hhmm()), 20000); return () => clearInterval(t); }, []);
 
@@ -135,7 +145,7 @@ export function AvisosRotina({ th, onIrPara }) {
     <label key={i.id} style={{ display: "flex", gap: 10, alignItems: "center", padding: "10px 12px", borderRadius: 10, background: th.resumeBg, fontSize: 14, cursor: "pointer", minHeight: 44, boxSizing: "border-box" }}>
       <input type="checkbox" checked={i.feito} onChange={() => r.alternar(i.id)} style={{ width: 18, height: 18, accentColor: th.accent }} />
       <span style={{ flex: 1, color: i.feito ? th.textMuted : th.text, textDecoration: i.feito ? "line-through" : "none" }}>{i.label}</span>
-      <span style={{ fontSize: 11, color: th.textMuted }}>{i.nota || i.grupo}</span>
+      {i.id === "impl" ? <BotaoLerImpl th={th} /> : <span style={{ fontSize: 11, color: th.textMuted }}>{i.nota || i.grupo}</span>}
     </label>
   ));
 
@@ -160,6 +170,24 @@ export function AvisosRotina({ th, onIrPara }) {
             ))}
             <p style={{ margin: "6px 0 0", fontSize: 12, color: th.textMuted }}>O que sobrar hoje aparece amanhã no pré, antes de liberar o pregão.</p>
             <button onClick={() => { setPopover(false); onIrPara?.("Hoje"); }} style={{ ...btn(false), minHeight: 40, marginTop: 4 }}>Abrir o Hoje</button>
+          </div>
+        </div>
+      )}
+
+      {impl && (
+        <div role="dialog" aria-modal="true" aria-label="Implementação da rotina de estudos" onClick={() => setImpl(false)} style={{ ...fundo, zIndex: 270 }}>
+          <div onClick={(e) => e.stopPropagation()} style={{ ...caixa, maxWidth: 680, gap: 14 }}>
+            <Rotulo th={th} style={{ color: th.accent }}>Implementação · rotina de estudos</Rotulo>
+            <p style={{ margin: 0, fontSize: 15, fontWeight: 800 }}>1. Por que eu quero fazer isso</p>
+            <p style={{ margin: 0, fontSize: 15, lineHeight: 1.6, color: th.textSub }}>{IMPLEMENTACAO.porque}</p>
+            <p style={{ margin: 0, fontSize: 15, fontWeight: 800 }}>2. O obstáculo mais provável</p>
+            <ul style={{ margin: 0, paddingLeft: 22, fontSize: 15, lineHeight: 1.6, color: th.textSub }}>{IMPLEMENTACAO.obstaculos.map((o) => <li key={o}>{o}</li>)}</ul>
+            <p style={{ margin: 0, fontSize: 15, fontWeight: 800 }}>3. Se acontecer, vou fazer</p>
+            <p style={{ margin: 0, fontSize: 15, lineHeight: 1.6, color: th.textSub }}>{IMPLEMENTACAO.seAcontecer}</p>
+            <div style={{ display: "flex", gap: 10, marginTop: 4 }}>
+              <button style={{ ...btn(true), flex: 1 }} onClick={() => { if (!feito("impl")) r.alternar("impl"); setImpl(false); }}>{feito("impl") ? "Fechar" : "Li. Marcar como feito"}</button>
+              {!feito("impl") && <button style={btn(false)} onClick={() => setImpl(false)}>Fechar</button>}
+            </div>
           </div>
         </div>
       )}

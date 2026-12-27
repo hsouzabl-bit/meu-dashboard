@@ -4,7 +4,7 @@ import {
   STOPS_POR_CONTA, CHECKLIST, LEMBRETE_PREGAO,
 } from "./config2027";
 import { fmtDataLonga, MODO_LOCAL, useDados2027, recarregar2027 } from "./dados2027";
-import { useRotinaHoje, ehDiaUtil } from "./Rotina2027";
+import { useRotinaHoje, ehDiaUtil, BotaoLerImpl } from "./Rotina2027";
 import { rDoTrade, resumo, contasDoDia, focoDaSemanaAtual } from "./calculos2027";
 import Diario from "./Diario";
 import { cores, MONO, fmtR, fmtReais, corDe, Card, Rotulo, Pilula, inputStyle } from "./ui2027";
@@ -94,7 +94,7 @@ export default function Hoje({ th, onIrPara }) {
     return (
       <label key={id} style={{ display: "flex", gap: 12, alignItems: "center", padding: 14, borderRadius: 12, background: th.resumeBg, fontSize: 15, cursor: "pointer", minHeight: 48, boxSizing: "border-box" }}>
         <input type="checkbox" checked={i.feito} onChange={() => r.alternar(id)} style={{ width: 20, height: 20, accentColor: th.accent }} />
-        <span style={{ flex: 1 }}>{i.label}</span><span style={{ fontSize: 12, color: th.textMuted }}>{i.nota}</span>
+        <span style={{ flex: 1 }}>{i.label}</span>{id === "impl" ? <BotaoLerImpl th={th} /> : <span style={{ fontSize: 12, color: th.textMuted }}>{i.nota}</span>}
       </label>
     );
   };

@@ -1,7 +1,7 @@
 // Aba Plano: leitura do Plano de Trade do 1º trimestre de 2027.
 // Os setups (regras, filtros, contexto ruim) vêm do config2027 — o mesmo que o registro de trade usa.
 import { useState } from "react";
-import { SETUPS, SAIDA_GERAL, CONTAS_PADRAO, CHECKLIST, LEMBRETES } from "./config2027";
+import { SETUPS, SAIDA_GERAL, CONTAS_PADRAO, CHECKLIST, LEMBRETES, IMPLEMENTACAO } from "./config2027";
 import { cores, Card, Rotulo, Pilula } from "./ui2027";
 
 const DOC_URL = "https://claude.ai/artifact/VhgxrNLpeA7gb753mFPo74";
@@ -174,11 +174,11 @@ export default function Plano2027({ th }) {
           </Bloco>
           <Bloco th={th} titulo="Implementação · ler todo dia antes do almoço">
             <Rotulo th={th}>1. Por que eu quero fazer isso</Rotulo>
-            <P th={th}>Eu saí de uma carreira em que eu sabia entregar, e escolhi o trading porque sei que meu propósito de vida é ter AUTONOMIA e LIBERDADE. Março de 2027 é quando eu defino se continuo dando uma chance para mim nesta atividade, e quero chegar lá sabendo que fiz tudo o que estava ao meu alcance, não com a dúvida de "e se eu tivesse estudado de verdade?". Minha leitura já é forte. O que separa o trader que eu sou do que eu quero ser é a execução consistente, e isso não vem de talento, vem de repetição deliberada todo dia. Estudar não é tarefa extra: é o trabalho. Um funcionário não escolhe ir trabalhar só nos dias bons.</P>
+            <P th={th}>{IMPLEMENTACAO.porque}</P>
             <Rotulo th={th}>2. O obstáculo mais provável</Rotulo>
-            <Lista th={th} itens={["Um dia ruim.", "Preguiça ou cansaço mental."]} />
+            <Lista th={th} itens={IMPLEMENTACAO.obstaculos} />
             <Rotulo th={th}>3. Se acontecer, vou fazer</Rotulo>
-            <P th={th}>O mínimo: escolher 1 das atividades e começar. Me dar 10 minutos nela, mesmo que seja à força. Lembrar que todo trabalho tem partes negativas e que, no meu caso, EU defini essa rotina porque ela FAZ SENTIDO para eu VENCER nesta atividade.</P>
+            <P th={th}>{IMPLEMENTACAO.seAcontecer}</P>
           </Bloco>
         </div>
       )}
