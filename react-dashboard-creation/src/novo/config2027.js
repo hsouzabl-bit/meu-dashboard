@@ -1,11 +1,12 @@
 // Plano de Trade — 1º trimestre de 2027.
 // Tudo que o app precisa saber do plano fica aqui: mudou o plano, muda só este arquivo.
 
+// meta = lucro que a conta precisa acumular (R$); saldoInicial = o que já tinha antes de 2027
 export const CONTAS_PADRAO = [
   { conta: "Real",     r: 100, soMesas: false, maxCtts: 2, maxTrades: 3 },
-  { conta: "MIDE 4",   r: 300, soMesas: false, maxTrades: 3 },
-  { conta: "MIDE 5",   r: 750, soMesas: true,  maxTrades: 5 },
-  { conta: "Teste 2k", r: 300, soMesas: true,  maxTrades: 5 },
+  { conta: "MIDE 4",   r: 300, soMesas: false, maxTrades: 3, meta: 3000, metaRotulo: "para receber" },
+  { conta: "MIDE 5",   r: 750, soMesas: true,  maxTrades: 5, meta: 5000, metaRotulo: "para aprovar" },
+  { conta: "Teste 2k", r: 300, soMesas: true,  maxTrades: 5, meta: 2000, metaRotulo: "para aprovar" },
 ];
 
 // Onde o trade entrou

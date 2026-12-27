@@ -74,7 +74,9 @@ export default function Dashboard2027({ th }) {
   const contas = (dados?.contas || []).map((k) => {
     const ts = trades.filter((t) => (t.contas || []).some((x) => x.conta === k.conta));
     const rr = resumo(ts, k.conta);
-    return { ...k, ts, rr, rConta: k.r ? rr.reais / k.r : 0 };
+    // progresso até a meta: tudo que já foi registrado na conta (todas as datas) + o que já tinha antes do app
+    const acumulado = (k.saldoInicial || 0) + (dados?.trades || []).filter((t) => t.onde !== "REPLAY" && (t.contas || []).some((x) => x.conta === k.conta)).reduce((s2, t) => s2 + reaisDoTrade(t, k.conta), 0);
+    return { ...k, ts, rr, rConta: k.r ? rr.reais / k.r : 0, acumulado };
   });
 
   const sextaDaSemana = somaDias(segundaDa(hoje), 4);
@@ -207,6 +209,15 @@ export default function Dashboard2027({ th }) {
                 <div><Rotulo th={th}>R</Rotulo><p style={{ margin: "2px 0 0", fontFamily: MONO, fontSize: 24, fontWeight: 700, color: k.rr.n ? corDe(k.rConta, c, th) : th.textMuted }}>{k.rr.n ? fmtR(Math.round(k.rConta * 10) / 10) : "—"}</p></div>
                 <div><Rotulo th={th}>Precisão</Rotulo><p style={{ margin: "2px 0 0", fontFamily: MONO, fontSize: 24, fontWeight: 700, color: k.rr.precisao === null ? th.textMuted : k.rr.precisao >= 0.9 ? c.pos : c.amb }}>{k.rr.precisao === null ? "—" : `${Math.round(k.rr.precisao * 100)}%`}</p></div>
               </div>
+              {k.meta > 0 && (
+                <div>
+                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: th.textMuted, marginBottom: 6 }}>
+                    <span>meta {k.metaRotulo}</span>
+                    <span style={{ fontFamily: MONO }}>{fmtReais(k.acumulado).replace("+", "")} de R$ {k.meta.toLocaleString("pt-BR")}</span>
+                  </div>
+                  <div style={{ height: 8, borderRadius: 999, background: th.resumeBg }}><div style={{ height: "100%", borderRadius: 999, width: `${Math.max(0, Math.min(100, (k.acumulado / k.meta) * 100))}%`, background: k.acumulado >= k.meta ? c.amb : c.pos }} /></div>
+                </div>
+              )}
               {ab && (
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, paddingTop: 12, borderTop: `1px solid ${th.border}` }}>
                   {[["Trades", k.rr.n, th.text], ["Acerto", k.rr.n ? `${Math.round(k.rr.acerto * 100)}%` : "—", th.text], ["Gains", k.rr.ganhos, c.pos], ["Stops", k.rr.perdas, c.neg],

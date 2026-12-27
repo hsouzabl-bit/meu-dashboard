@@ -93,25 +93,25 @@ export default function Plano2027({ th }) {
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <Bloco th={th} titulo="Contas">
             <P th={th}>Uma leitura e um arsenal só, iguais em todas as contas. O que muda entre elas é o risco e quais notas entram.</P>
-            <Tabela th={th} cab={["Conta", "Fase", "R", "Risco diário", "Trades no dia", "Notas"]} linhas={[
-              ["Real", "dinheiro real", "R$100 (1 ctt; stop de 250 pode 2)", "2 stops (R$200)", `até ${CONTAS_PADRAO[0].maxTrades}`, "9–10 · TODAS"],
-              ["MIDE 4", "simulador remunerado", "R$300", "R$600", `até ${CONTAS_PADRAO[1].maxTrades}`, "9–10 · TODAS"],
-              ["MIDE 5 (5k)", "teste, fase 1", "15% (R$750 no início)", "R$1.500", `até ${CONTAS_PADRAO[2].maxTrades}`, "7–10 · SÓ MESAS"],
-              ["Teste MIDE 2k", "teste, fase 1", "15% (R$300)", "R$600", `até ${CONTAS_PADRAO[3].maxTrades}`, "7–10 · SÓ MESAS"],
+            <Tabela th={th} cab={["Conta", "Fase", "R", "Risco diário", "Trades no dia", "Meta", "Notas"]} linhas={[
+              ["Real", "dinheiro real", "R$100 (1 ctt; stop de 250 pode 2)", "2 stops (R$200)", `até ${CONTAS_PADRAO[0].maxTrades}`, "—", "9–10 · TODAS"],
+              ["MIDE 4", "simulador remunerado", "R$300", "R$600", `até ${CONTAS_PADRAO[1].maxTrades}`, "R$3.000 para receber", "9–10 · TODAS"],
+              ["MIDE 5 (5k)", "teste, fase 1", "15% (R$750 no início)", "R$1.500", `até ${CONTAS_PADRAO[2].maxTrades}`, "R$5.000 para aprovar", "7–10 · SÓ MESAS"],
+              ["Teste MIDE 2k", "teste, fase 1", "15% (R$300)", "R$600", `até ${CONTAS_PADRAO[3].maxTrades}`, "R$2.000 para aprovar", "7–10 · SÓ MESAS"],
             ]} />
           </Bloco>
           <div style={grade}>
             <Bloco th={th} titulo="Tamanho e alvo">
-              <Lista th={th} itens={["O R é o mais importante, sempre. **Contratos = R ÷ (stop ÷ 5).**", "Stop máximo de **500 pontos** em todas as contas, sem exceção. Se a estrutura pede mais, pendura a ordem num ponto em que o stop estrutural fique em até 500.", "Alvo **1x1** do stop em todas as contas."]} />
+              <Lista th={th} itens={["O R é o mais importante, sempre. **Contratos = R ÷ (stop ÷ 5).**", "Stop máximo de **500 pontos** em todas as contas, sem exceção. Se a estrutura pede mais, pendura a ordem num ponto em que o stop estrutural fique em até 500.", "Alvo **1x1** do stop em todas as contas.", "O 1x1 é revisado no **fim do trimestre**, com o campo RxR do diário."]} />
             </Bloco>
             <Bloco th={th} titulo="Limites do dia">
-              <Lista th={th} itens={["Máximo de **2 losses (−2R)** por conta.", "Gain no 1º trade: o 2º trade na real e na MIDE 4 é com **0,5R**. Nas contas de teste, R cheio.", "Meta do dia: **1,5R** na real e **2R** nas mesas. Bateu, para o dia naquela conta.", "Abertura de posições até **12h45**. Tudo zerado às **14h**.", "Depois de um stop, pausa de **15 minutos**.", "Dólar proibido em qualquer conta."]} />
+              <Lista th={th} itens={["Máximo de trades por dia: **3** na real e na MIDE 4; **5** nas contas de teste.", "Máximo de **2 losses (−2R)** por conta.", "Gain no 1º trade: o 2º trade na real e na MIDE 4 é com **0,5R**. Nas contas de teste, R cheio.", "Meta do dia: **1,5R** na real e **2R** nas mesas. Bateu, para o dia naquela conta.", "Abertura de posições até **12h45**. Tudo zerado às **14h**.", "Depois de um stop, pausa de **15 minutos**.", "Dólar proibido em qualquer conta."]} />
             </Bloco>
             <Bloco th={th} titulo="R adaptativo · recalculado toda semana">
               <Lista th={th} numerada={false} itens={["Fase de teste: **15%** de (perda máxima + lucro acumulado).", "Simulador remunerado: começa em **10%** da mesma base."]} />
             </Bloco>
             <Bloco th={th} titulo="Sequência das contas de teste">
-              <Lista th={th} itens={["Ativas agora: teste 2k e MIDE 5.", "Plano de 5k quebrou na fase 1: restart gratuito (confirmar se o plano tem).", "Plano de 5k aprovado na fase 1: vai para o simulador remunerado, opera como a real e a MIDE 4 (só nota 9–10), e abre mais um plano de 5k.", "O de 18k só abre quando todos os de 5k tiverem quebrado, ou um deles for aprovado no simulador remunerado."]} />
+              <Lista th={th} itens={["Ativas agora: teste 2k e MIDE 5.", "Plano de 5k aprovado na fase 1: vai para o simulador remunerado, opera como a real e a MIDE 4 (só nota 9–10), e abre mais um plano de 5k.", "O de 18k só abre quando todos os de 5k tiverem quebrado, ou um deles for aprovado no simulador remunerado."]} />
             </Bloco>
           </div>
         </div>
