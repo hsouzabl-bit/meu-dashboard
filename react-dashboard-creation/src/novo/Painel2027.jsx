@@ -59,6 +59,13 @@ export default function Painel2027({ th }) {
     return [...m.entries()].map(([k, ts]) => ({ k, ...resumo(ts, contaFin) }));
   };
   const porSetup = agrupar((t) => t.setup).sort((a, b) => b.r - a.r);
+  const rotTag = { sim: "sim", nao: "não" };
+  const porTagPB = agrupar((t) => {
+    const g = t.tags || {};
+    if (t.setup === "PB MME9") return [g.t20 && `PB MME9 · 20+ barras: ${rotTag[g.t20]}`, g.m2 && `PB MME9 · entrada M2: ${rotTag[g.m2]}`];
+    if (t.setup === "PB MME20") return [g.t20 && `PB MME20 · 20+ barras: ${rotTag[g.t20]}`];
+    return [];
+  }).sort((a, b) => (a.k > b.k ? 1 : -1));
   const porEmo = agrupar((t) => t.emocional || []).sort((a, b) => b.n - a.n);
   const porSemana = [1, 2, 3, 4, 5].map((w) => ({ k: DIAS_SEM[w], ...resumo(trades.filter((t) => dataDe(t.data).getDay() === w), contaFin) }));
 
@@ -132,6 +139,7 @@ export default function Painel2027({ th }) {
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(400px, 100%), 1fr))", gap: 16 }}>
         <Tabela th={th} c={c} titulo="Por setup" linhas={porSetup} />
+        {porTagPB.length > 0 && <Tabela th={th} c={c} titulo="Pullbacks por tag" linhas={porTagPB} />}
         <Tabela th={th} c={c} titulo="Por estado emocional" linhas={porEmo} />
         <Tabela th={th} c={c} titulo="Por dia da semana" linhas={porSemana} />
       </div>

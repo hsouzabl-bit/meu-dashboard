@@ -63,11 +63,19 @@ async function postLocal(action, p) {
 const num = (v) => (v === "" || v === null || v === undefined ? null : Number(String(v).replace(",", ".")));
 const js = (v, padrao) => { if (v && typeof v === "object") return v; try { return v ? JSON.parse(v) : padrao; } catch { return padrao; } };
 
+// As tags do trade (ex.: tendência 20+ barras, entrada no M2) viajam junto com os filtros na mesma coluna,
+// para não precisar mudar a planilha: [..] (antigo) ou {"lista":[..],"tags":{..}}.
+function filtrosETags(v) {
+  const x = js(v, []);
+  if (Array.isArray(x)) return { filtros: x, tags: {} };
+  return { filtros: x.lista || [], tags: x.tags || {} };
+}
+
 export function normalizarTrade(t) {
   return {
     ...t,
     stopPts: num(t.stopPts), alvoPts: num(t.alvoPts), resultadoPts: num(t.resultadoPts), men: num(t.men), mep: num(t.mep),
-    contas: js(t.contas, []), regras: js(t.regras, []), filtros: js(t.filtros, []), emocional: js(t.emocional, []), checklist: js(t.checklist, []),
+    contas: js(t.contas, []), regras: js(t.regras, []), ...filtrosETags(t.filtros), emocional: js(t.emocional, []), checklist: js(t.checklist, []),
     precisao: num(t.precisao) ?? 0,
   };
 }
@@ -122,7 +130,9 @@ export function useDados2027() {
 }
 
 function serializarTrade(t) {
-  return { ...t, contas: t.contas || [], regras: t.regras || [], filtros: t.filtros || [], emocional: t.emocional || [], checklist: t.checklist || [] };
+  const tags = t.tags && Object.keys(t.tags).length ? t.tags : null;
+  const { tags: _fora, ...resto } = t;
+  return { ...resto, contas: t.contas || [], regras: t.regras || [], filtros: tags ? { lista: t.filtros || [], tags } : (t.filtros || []), emocional: t.emocional || [], checklist: t.checklist || [] };
 }
 
 function atualizarLista(lista, chave, obj) {

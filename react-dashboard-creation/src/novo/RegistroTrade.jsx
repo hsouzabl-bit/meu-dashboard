@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   SETUPS, FORA_DO_PLANO, ONDE, EMOCIONAL, SAIDA_PASSIVA, SAIDA_ATIVA, RXR, CHECKLIST, ERRO_TIPOS,
-  cttsPadrao, riscoReais, resultadoReais, calcularTag, calcularChecklist, fatorR, REPLAY_CONTA,
+  cttsPadrao, riscoReais, resultadoReais, calcularTag, calcularChecklist, fatorR, REPLAY_CONTA, TAGS_SETUP,
 } from "./config2027";
 import { salvarTrade, enviarPrint, carregarPrint, comprimirImagem, fmtDataLonga } from "./dados2027";
 import { cores, MONO, fmtR, fmtReais, corDe, Rotulo, Pilula, Selo, corDaTag, inputStyle, useMobile } from "./ui2027";
@@ -16,7 +16,7 @@ function novoTrade(data, contas) {
   return {
     id: "", data, hora: "", setup: "", direcao: "compra", stopPts: "", alvoPts: "", resultadoPts: "", men: "", mep: "",
     onde: "TODAS", contas: contas.map((c) => ({ conta: c.conta, ctts: null, stop: null })),
-    regras: [], filtros: [], tag: "", emocional: [], descricao: "", saida: "PASSIVA", saidaDetalhe: "", rxr: "",
+    regras: [], filtros: [], tags: {}, tag: "", emocional: [], descricao: "", saida: "PASSIVA", saidaDetalhe: "", rxr: "",
     checklist: [], precisao: 0, erroTipo: "", erroDesc: "", printId: "",
   };
 }
@@ -215,7 +215,7 @@ export default function RegistroTrade({ th, contas: contasReais, trade, dataPadr
             <div>
               <Rotulo th={th} style={{ marginBottom: 8 }}>Setup</Rotulo>
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                {SETUPS.map((s) => <Pilula key={s.nome} th={th} ativo={t.setup === s.nome} onClick={() => set({ setup: s.nome, regras: s.regras.map(() => false), filtros: [false, false, false, false] })}>{s.nome}</Pilula>)}
+                {SETUPS.map((s) => <Pilula key={s.nome} th={th} ativo={t.setup === s.nome} onClick={() => set({ setup: s.nome, regras: s.regras.map(() => false), filtros: [false, false, false, false], tags: {} })}>{s.nome}</Pilula>)}
                 <Pilula th={th} ativo={t.setup === FORA_DO_PLANO} cor={c.neg} onClick={() => set({ setup: FORA_DO_PLANO, regras: [], filtros: [] })}>{FORA_DO_PLANO}</Pilula>
               </div>
             </div>
@@ -237,6 +237,19 @@ export default function RegistroTrade({ th, contas: contasReais, trade, dataPadr
                     </div>
                   );
                 })}
+              </div>
+            )}
+
+            {(TAGS_SETUP[t.setup] || []).length > 0 && (
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 18 }}>
+                {TAGS_SETUP[t.setup].map((tg) => (
+                  <div key={tg.id} style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                    <span style={{ fontSize: 14, fontWeight: 700 }}>{tg.label}</span>
+                    {[["sim", "Sim"], ["nao", "Não"]].map(([v, l]) => (
+                      <Pilula key={v} th={th} ativo={(t.tags || {})[tg.id] === v} onClick={() => set({ tags: { ...(t.tags || {}), [tg.id]: (t.tags || {})[tg.id] === v ? undefined : v } })} style={{ minHeight: 36 }}>{l}</Pilula>
+                    ))}
+                  </div>
+                ))}
               </div>
             )}
 

@@ -216,6 +216,7 @@ export function PainelTrade({ th, c, t, onEditar }) {
         {linha("MEN · MEP", t.men !== null || t.mep !== null ? `${t.men ?? "—"} · ${t.mep ?? "—"} pts` : "")}
         {linha("Contas", (t.contas || []).map((k) => `${k.conta} ${k.ctts}ctt (${fmtReais(resultadoReais(t.resultadoPts || 0, k.ctts))})`).join(" · "))}
         {setup && linha("Filtros", setup.filtros.filter((_, i) => t.filtros?.[i]).join(" · ") || "nenhum")}
+        {t.tags && (t.tags.t20 || t.tags.m2) && linha("Tags", [t.tags.t20 && `20+ barras: ${t.tags.t20 === "sim" ? "sim" : "não"}`, t.tags.m2 && `entrada M2: ${t.tags.m2 === "sim" ? "sim" : "não"}`].filter(Boolean).join(" · "))}
         {linha("Emocional", (t.emocional || []).join(", "))}
         {linha("Saída", [t.saidaDetalhe, t.rxr].filter(Boolean).join(" · "))}
         {t.precisao < 5 && linha("Falhou", CHECKLIST.filter((_, i) => t.checklist && !t.checklist[i]).join(", "))}

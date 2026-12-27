@@ -230,3 +230,9 @@ export const IMPLEMENTACAO = {
   obstaculos: ["Um dia ruim.", "Preguiça ou cansaço mental."],
   seAcontecer: "O mínimo: escolher 1 das atividades e começar. Me dar 10 minutos nela, mesmo que seja à força. Lembrar que todo trabalho tem partes negativas e que, no meu caso, EU defini essa rotina porque ela FAZ SENTIDO para eu VENCER nesta atividade.",
 };
+
+// Tags extras por setup, para medir depois (não mudam a classificação)
+export const TAGS_SETUP = {
+  "PB MME9": [{ id: "t20", label: "Tendência com 20+ barras?" }, { id: "m2", label: "Entrada pelo M2?" }],
+  "PB MME20": [{ id: "t20", label: "Tendência com 20+ barras?" }],
+};
