@@ -49,6 +49,23 @@ export default function RegistroTrade({ th, contas: contasReais, trade, dataPadr
     return () => { vivo = false; };
   }, [t.printId, arquivo]);
 
+  // Esc fecha. Se já tiver algo preenchido, o 1º Esc avisa e o 2º fecha (pra não perder o registro sem querer).
+  const inicial = useRef(JSON.stringify(t));
+  const [avisoEsc, setAvisoEsc] = useState(false);
+  const refEsc = useRef({});
+  refEsc.current = { sujo: JSON.stringify(t) !== inicial.current || !!arquivo, avisoEsc, onFechar };
+  useEffect(() => {
+    let timer;
+    const tecla = (e) => {
+      if (e.key !== "Escape") return;
+      const { sujo, avisoEsc: jaAvisou, onFechar: fechar } = refEsc.current;
+      if (!sujo || jaAvisou) { fechar(); return; }
+      setAvisoEsc(true); clearTimeout(timer); timer = setTimeout(() => setAvisoEsc(false), 3000);
+    };
+    window.addEventListener("keydown", tecla);
+    return () => { window.removeEventListener("keydown", tecla); clearTimeout(timer); };
+  }, []);
+
   // Ctrl+V em qualquer lugar do registro
   useEffect(() => {
     const colar = (e) => {
@@ -310,6 +327,7 @@ export default function RegistroTrade({ th, contas: contasReais, trade, dataPadr
               </div>
         )}
 
+        {avisoEsc && <p style={{ margin: 0, padding: "10px 14px", borderRadius: 10, background: c.ambBg, color: c.amb, fontWeight: 700, fontSize: 14 }}>Aperte Esc de novo para fechar sem salvar.</p>}
         {erro && <p style={{ margin: 0, padding: "10px 14px", borderRadius: 10, background: c.negBg, color: c.neg, fontWeight: 700, fontSize: 14 }}>{erro}</p>}
 
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 22, padding: "16px 20px", borderRadius: 16, background: th.resumeBg, border: `1px solid ${th.border}` }}>
