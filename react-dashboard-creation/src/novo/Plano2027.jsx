@@ -53,7 +53,7 @@ export default function Plano2027({ th }) {
       <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-end", gap: 12 }}>
         <div>
           <Rotulo th={th} style={{ color: th.accent }}>Plano de trade · 1º trimestre de 2027</Rotulo>
-          <h1 style={{ margin: "6px 0 0", fontSize: 32, fontWeight: 800 }}>Eu executo. O plano decide.</h1>
+          <h1 style={{ margin: "6px 0 0", fontSize: 32, fontWeight: 800 }}>Eu não confio em mim, eu confio no meu sistema.</h1>
         </div>
         <a href={DOC_URL} target="_blank" rel="noreferrer" style={{ fontSize: 14, fontWeight: 700, color: th.accent }}>abrir o documento do plano</a>
       </div>
@@ -123,7 +123,7 @@ export default function Plano2027({ th }) {
             <Lista th={th} itens={["Lembrete do dia no app, com OK travado por 20 segundos. Vem antes de tudo.", "Check-in: disposição, sono e emocional.", "Diário de ontem completo.", "Marcações: S/R, T/F e alvos.", "Melhores contextos do dia.", "VIX e notícias."]} />
           </Bloco>
           <Bloco th={th} titulo="Fase 2 · Pregão">
-            <Lista th={th} itens={["Antes de cada clique: **\"Funcionário: está no plano, com todas as regras e pelo menos 2 filtros? Se stopar aqui, eu nem ligo?\"**", "Depois de um stop, o app dispara a pausa de 15 minutos.", "Abertura de posições até 12h45; tudo zerado às 14h."]} />
+            <Lista th={th} itens={["Antes de cada clique: **\"Funcionário: está no plano, com todas as regras e pelo menos 2 filtros? Tá difícil? É só ESPERAR! O trade BOM vai aparecer.\"**", "Depois de um stop, o app dispara a pausa de 15 minutos.", "Abertura de posições até 12h45; tudo zerado às 14h."]} />
           </Bloco>
           <Bloco th={th} titulo="Fase 3 · Pós-mercado">
             <Lista th={th} itens={["Ao encerrar o pregão, antes do almoço: ler a implementação da rotina de estudos.", "**14h30:** diário de trades preenchido, com as contas em que cada trade entrou.", "Tarde: rotina de estudos.", "**18h:** vídeo de fechamento e PPT do dia (entradas feitas, não feitas, melhorias para amanhã), teto de 20 minutos. O link do PPT vai no app."]} />

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   ITENS_PRE, ITENS_POS, LEMBRETES, CARTA_STOP, PERGUNTA_DO_ZERO, PAUSA_STOP_MIN, CARTA_TRAVA_SEG, LEMBRETE_TRAVA_SEG,
-  STOPS_POR_CONTA, CHECKLIST, LEMBRETE_PREGAO,
+  STOPS_POR_CONTA, CHECKLIST, LEMBRETE_PREGAO, PARE_RESPIRE,
 } from "./config2027";
 import { fmtDataLonga, MODO_LOCAL, useDados2027, recarregar2027 } from "./dados2027";
 import { useRotinaHoje, ehDiaUtil, BotaoLerImpl } from "./Rotina2027";
@@ -179,7 +179,7 @@ export default function Hoje({ th, onIrPara }) {
           </div>
           {restante > 0 && !carta && (
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, padding: "14px 18px", borderRadius: 14, background: c.negBg, border: `1px solid ${c.neg}55`, color: c.neg, fontWeight: 700 }}>
-              <span>Pausa depois do stop: sem novas entradas até o fim do tempo</span><span style={{ fontFamily: MONO, fontSize: 20 }}>{relogio(restante)}</span>
+              <span>Pausa depois do stop: sem novas entradas até o fim do tempo. <b>{PARE_RESPIRE}</b></span><span style={{ fontFamily: MONO, fontSize: 20 }}>{relogio(restante)}</span>
             </div>
           )}
           {porConta.some((k) => k.n > 0) && (
@@ -243,6 +243,7 @@ export default function Hoje({ th, onIrPara }) {
             <p style={{ margin: 0, fontSize: 19, fontWeight: 700, lineHeight: 1.5 }}>{CARTA_STOP.abertura}</p>
             {CARTA_STOP.paragrafos.map((p, i) => <p key={i} style={{ margin: 0, fontSize: 16, lineHeight: 1.6, color: th.textSub }}>{p}</p>)}
             <p style={{ margin: 0, fontSize: 15, fontStyle: "italic", color: th.textMuted }}>{CARTA_STOP.assinatura}</p>
+            <p style={{ margin: "6px 0 0", fontSize: 20, fontWeight: 800, color: c.neg }}>{CARTA_STOP.fecho}</p>
             <button disabled={travaCarta > 0} onClick={() => setCarta(null)}
               style={{ ...btnPrim, marginTop: 8, background: travaCarta > 0 ? th.border2 || th.border : c.neg, color: travaCarta > 0 ? th.textMuted : "#1C1414", cursor: travaCarta > 0 ? "not-allowed" : "pointer" }}>
               {travaCarta > 0 ? `Fica aqui mais ${travaCarta}s` : "Li. Voltar pro pregão"}

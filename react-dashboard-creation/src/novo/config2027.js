@@ -217,11 +217,13 @@ export const CARTA_STOP = {
     "Levanta, faz o 3-2-6 e lê de novo.",
   ],
   assinatura: "— Você mesmo, num domingo de cabeça fria.",
+  fecho: "Pare. Respire. Escolha.",
 };
 
+export const PARE_RESPIRE = "Pare. Respire. Escolha.";
 export const PERGUNTA_DO_ZERO = "\"Se o dia estivesse no zero, eu faria essa operação, com essa mão e esse stop?\"";
 // Lembrete fixo da aba Pregão
-export const LEMBRETE_PREGAO = ["Funcionário:", " está no plano, com todas as regras e pelo menos 2 filtros? Se stopar aqui, eu nem ligo?"];
+export const LEMBRETE_PREGAO = ["Funcionário:", " está no plano, com todas as regras e pelo menos 2 filtros? Tá difícil? É só ESPERAR! O trade BOM vai aparecer."];
 export const STOPS_POR_CONTA = 2;
 
 // Implementação da rotina de estudos (lida todo dia antes do almoço). Mesmo texto do plano.
