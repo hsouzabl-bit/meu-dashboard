@@ -185,7 +185,7 @@ export const ROTINA = [
   { id: "video", grupo: "Pós-mercado", label: "Vídeo de fechamento", nota: "18h" },
   { id: "ppt", grupo: "Pós-mercado", label: "PPT do dia", nota: "18h · pelo link", auto: true },
   { id: "replay", grupo: "Estudos", label: "Replay" },
-  { id: "leit", grupo: "Estudos", label: "Leitura 1h" },
+  { id: "leit", grupo: "Estudos", label: "Leitura ou vídeo, 1h" },
   { id: "swing", grupo: "Estudos", label: "Swing trade" },
   { id: "rev", grupo: "Semanal", label: "Revisão da semana", nota: "último dia útil", auto: true, soSexta: true },
 ];
