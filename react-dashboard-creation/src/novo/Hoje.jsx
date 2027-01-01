@@ -5,6 +5,7 @@ import {
 } from "./config2027";
 import { fmtDataLonga, MODO_LOCAL, useDados2027, recarregar2027 } from "./dados2027";
 import { useRotinaHoje, ehDiaUtil, BotaoLerImpl } from "./Rotina2027";
+import { feriadoDe } from "./calendario2027";
 import { rDoTrade, resumo, contasDoDia, focoDaSemanaAtual } from "./calculos2027";
 import Diario from "./Diario";
 import { cores, MONO, fmtR, fmtReais, corDe, Card, Rotulo, Pilula, inputStyle } from "./ui2027";
@@ -108,7 +109,7 @@ export default function Hoje({ th, onIrPara }) {
       <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-end", gap: 14 }}>
         <div>
           <Rotulo th={th} style={{ color: th.accent }}>Hoje · {fmtDataLonga(hoje)}</Rotulo>
-          <h1 style={{ margin: "6px 0 0", fontSize: 34, fontWeight: 800 }}>{ehDiaUtil(hoje) ? "Dia de trabalho" : "Fim de semana"}</h1>
+          <h1 style={{ margin: "6px 0 0", fontSize: 34, fontWeight: 800 }}>{feriadoDe(hoje) ? `Feriado · ${feriadoDe(hoje)}` : ehDiaUtil(hoje) ? "Dia de trabalho" : "Fim de semana"}</h1>
         </div>
         <div role="tablist" style={{ display: "flex", gap: 6 }}>
           {[["pre", "Pré-mercado"], ["pregao", "Pregão"], ["pos", "Pós-mercado"]].map(([id, l]) => <Pilula key={id} th={th} ativo={fase === id} onClick={() => setFase(id)}>{l}</Pilula>)}

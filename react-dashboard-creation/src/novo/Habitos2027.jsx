@@ -4,6 +4,7 @@ import { ROTINA } from "./config2027";
 import { useDados2027, salvarDia, hojeISO, somaDias, segundaDa, MESES, pad, fmtDataLonga } from "./dados2027";
 import { linhaDia } from "./Rotina2027";
 import { rotinaDoDia, diasUteis } from "./calculos2027";
+import { feriadoDe } from "./calendario2027";
 import { cores, MONO, Card, Rotulo } from "./ui2027";
 
 const DIAS_CURTOS = ["SEG", "TER", "QUA", "QUI", "SEX"];
@@ -60,7 +61,7 @@ export default function Habitos2027({ th }) {
               const d = somaDias(s, i);
               const fora = !d.startsWith(mesRef) || d > hoje;
               const info = porDia[d];
-              if (fora || !info) return <div key={d} style={{ minHeight: 58, borderRadius: 10, border: `1px dashed ${th.border}`, padding: 8, fontSize: 13, color: th.textMuted }}>{fora && !d.startsWith(mesRef) ? "" : Number(d.slice(8))}</div>;
+              if (fora || !info) return <div key={d} style={{ minHeight: 58, borderRadius: 10, border: `1px dashed ${th.border}`, padding: 8, fontSize: 13, color: th.textMuted }}>{fora && !d.startsWith(mesRef) ? "" : <>{Number(d.slice(8))}{feriadoDe(d) && <span style={{ display: "block", fontSize: 11 }}>feriado</span>}</>}</div>;
               const [bg, cor] = corPct(info.feitos / info.total);
               return (
                 <button key={d} onClick={() => setSel(d)} style={{ minHeight: 58, borderRadius: 10, border: `1px solid ${sel === d ? th.accent : cor + "55"}`, background: bg, padding: 8, textAlign: "left", color: th.text, cursor: "pointer", fontFamily: "inherit", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>

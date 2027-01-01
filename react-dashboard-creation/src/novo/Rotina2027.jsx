@@ -3,10 +3,13 @@ import { useEffect, useState } from "react";
 import { ROTINA, AVISOS, IMPLEMENTACAO } from "./config2027";
 import { useDados2027, salvarDia, hojeISO, somaDias, segundaDa, dataDe } from "./dados2027";
 import { cores, Rotulo, inputStyle } from "./ui2027";
+import { feriadoDe } from "./calendario2027";
 
-export const ehDiaUtil = (iso) => { const w = dataDe(iso).getDay(); return w >= 1 && w <= 5; };
+// Dia útil = dia de pregão: segunda a sexta, fora dos feriados
+export const ehDiaUtil = (iso) => { const w = dataDe(iso).getDay(); return w >= 1 && w <= 5 && !feriadoDe(iso); };
 export const diaUtilAnterior = (iso) => { let d = somaDias(iso, -1); while (!ehDiaUtil(d)) d = somaDias(d, -1); return d; };
-const ehSexta = (iso) => dataDe(iso).getDay() === 5;
+// último dia de pregão da semana (sexta, ou antes se a sexta for feriado)
+const ehSexta = (iso) => { if (!ehDiaUtil(iso)) return false; let d = somaDias(iso, 1); while (dataDe(d).getDay() >= 1 && dataDe(d).getDay() <= 5) { if (ehDiaUtil(d)) return false; d = somaDias(d, 1); } return true; };
 
 export function linhaDia(dados, data) {
   const d = (dados?.dias || []).find((x) => x.data === data);
@@ -27,7 +30,9 @@ export function itensDoDia(dados, data) {
     ppt: !!dia.pptLink,
     rev: semana?.revisada === "sim",
   };
-  return ROTINA.filter((i) => !i.soSexta || ehSexta(data)).map((i) => ({ ...i, feito: dia.rotina[i.id] === true || !!auto[i.id] }));
+  // fim de semana e feriado: só os itens de Estudos
+  const pregao = ehDiaUtil(data);
+  return ROTINA.filter((i) => (pregao ? !i.soSexta || ehSexta(data) : i.grupo === "Estudos")).map((i) => ({ ...i, feito: dia.rotina[i.id] === true || !!auto[i.id] }));
 }
 
 export function useRotinaHoje(dataRef) {
@@ -72,7 +77,6 @@ export function BotaoLerImpl({ th }) {
 export function SeloRotina({ th }) {
   const { feitos, total, hoje } = useRotinaHoje();
   const c = cores(th);
-  if (!ehDiaUtil(hoje)) return null;
   const ok = feitos === total;
   return (
     <span role="button" tabIndex={0} title="Rotina do dia"

@@ -1,6 +1,6 @@
 // Contas do dia/semana/mês usadas por Hoje, Revisões, Hábitos e Painel.
 import { resultadoReais, CHECKLIST, STOPS_POR_CONTA } from "./config2027";
-import { itensDoDia } from "./Rotina2027";
+import { itensDoDia, ehDiaUtil } from "./Rotina2027";
 import { segundaDa, somaDias, dataDe, hojeISO } from "./dados2027";
 
 export const rDoTrade = (t) => (t.stopPts ? (Number(t.resultadoPts) || 0) / t.stopPts : 0);
@@ -52,7 +52,7 @@ export function falhasChecklist(todos) {
   return CHECKLIST.map((nome, i) => ({ nome, n: trades.filter((t) => t.checklist && t.checklist.length && !t.checklist[i]).length }));
 }
 
-export const diasUteis = (ini, fim) => { const out = []; let d = ini; while (d <= fim) { const w = dataDe(d).getDay(); if (w >= 1 && w <= 5) out.push(d); d = somaDias(d, 1); } return out; };
+export const diasUteis = (ini, fim) => { const out = []; let d = ini; while (d <= fim) { if (ehDiaUtil(d)) out.push(d); d = somaDias(d, 1); } return out; };
 export const semanaDe = (data) => { const s = segundaDa(data); return { inicio: s, fim: somaDias(s, 4), dias: [0, 1, 2, 3, 4].map((i) => somaDias(s, i)) }; };
 
 // Faixas de cor por precisão (1 = 100%)
