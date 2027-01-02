@@ -7,7 +7,7 @@ import { rotinaDoDia, diasUteis } from "./calculos2027";
 import { feriadoDe } from "./calendario2027";
 import { cores, MONO, Card, Rotulo } from "./ui2027";
 
-const DIAS_CURTOS = ["SEG", "TER", "QUA", "QUI", "SEX"];
+const DIAS_CURTOS = ["SEG", "TER", "QUA", "QUI", "SEX", "SÁB", "DOM"];
 
 export default function Habitos2027({ th }) {
   const c = cores(th);
@@ -21,12 +21,14 @@ export default function Habitos2027({ th }) {
   // só dias úteis já vividos em que o app foi aberto (tem linha em Dias) ou que já passaram
   const dias = useMemo(() => diasUteis(`${mesRef}-01`, fimMes < hoje ? fimMes : hoje), [mesRef, fimMes, hoje]);
   const usados = dias.filter((d) => (dados?.dias || []).some((x) => x.data === d));
-  const porDia = Object.fromEntries(usados.map((d) => [d, rotinaDoDia(dados, d)]));
+  // fim de semana e feriado com algo salvo (só Estudos): aparecem no calendário e no "por item", mas não na rotina completa
+  const livres = useMemo(() => { const out = []; let d = `${mesRef}-01`; const ate = fimMes < hoje ? fimMes : hoje; while (d <= ate) { if (!dias.includes(d) && (dados?.dias || []).some((x) => x.data === d)) out.push(d); d = somaDias(d, 1); } return out; }, [mesRef, fimMes, hoje, dias, dados]);
+  const porDia = Object.fromEntries([...usados, ...livres].map((d) => [d, rotinaDoDia(dados, d)]));
   const completos = usados.filter((d) => porDia[d].completa).length;
   const pctMes = usados.length ? completos / usados.length : null;
 
   const porItem = ROTINA.map((it) => {
-    const aplicaveis = usados.filter((d) => porDia[d].itens.some((i) => i.id === it.id));
+    const aplicaveis = [...usados, ...livres].filter((d) => porDia[d].itens.some((i) => i.id === it.id));
     const feitos = aplicaveis.filter((d) => porDia[d].itens.find((i) => i.id === it.id)?.feito).length;
     return { ...it, feitos, total: aplicaveis.length };
   }).filter((i) => i.total > 0);
@@ -55,9 +57,9 @@ export default function Habitos2027({ th }) {
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(340px, 100%), 1fr))", gap: 16, alignItems: "start" }}>
         <Card th={th} style={{ padding: 16 }}>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(5, minmax(0,1fr))", gap: 8 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0,1fr))", gap: 8 }}>
             {DIAS_CURTOS.map((d) => <Rotulo key={d} th={th} style={{ padding: "2px 4px" }}>{d}</Rotulo>)}
-            {semanas.flatMap((s) => [0, 1, 2, 3, 4].map((i) => {
+            {semanas.flatMap((s) => [0, 1, 2, 3, 4, 5, 6].map((i) => {
               const d = somaDias(s, i);
               const fora = !d.startsWith(mesRef) || d > hoje;
               const info = porDia[d];
@@ -65,7 +67,7 @@ export default function Habitos2027({ th }) {
               const [bg, cor] = corPct(info.feitos / info.total);
               return (
                 <button key={d} onClick={() => setSel(d)} style={{ minHeight: 58, borderRadius: 10, border: `1px solid ${sel === d ? th.accent : cor + "55"}`, background: bg, padding: 8, textAlign: "left", color: th.text, cursor: "pointer", fontFamily: "inherit", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
-                  <span style={{ fontSize: 13, fontWeight: 700 }}>{Number(d.slice(8))}</span>
+                  <span style={{ fontSize: 13, fontWeight: 700 }}>{Number(d.slice(8))}{feriadoDe(d) && <span style={{ display: "block", fontSize: 11, fontWeight: 600, color: th.textMuted }}>feriado</span>}</span>
                   <span style={{ fontFamily: MONO, fontSize: 14, fontWeight: 700, color: cor }}>{info.feitos}/{info.total}</span>
                 </button>
               );
@@ -90,7 +92,7 @@ export default function Habitos2027({ th }) {
                   </div>
                 );
               })}
-              <p style={{ margin: "6px 0 0", fontSize: 12, color: th.textMuted }}>Clique num dia para ver e corrigir os itens. Conta só os dias em que o app foi aberto.</p>
+              <p style={{ margin: "6px 0 0", fontSize: 12, color: th.textMuted }}>Clique num dia para ver e corrigir os itens. Conta só os dias em que o app foi aberto. Fim de semana e feriado entram só com os estudos, fora da rotina completa.</p>
             </>
           )}
         </Card>

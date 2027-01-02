@@ -1,10 +1,11 @@
-// Feriados nacionais sem pregão. Os móveis (Carnaval, Sexta-feira Santa, Corpus Christi) saem da Páscoa, então vale para qualquer ano.
+// Feriados nacionais e dias sem pregão na B3. Os móveis (Carnaval, Sexta-feira Santa, Corpus Christi) saem da Páscoa, então vale para qualquer ano.
 import { somaDias } from "./dados2027";
 
 const FIXOS = {
   "01-01": "Confraternização Universal", "04-21": "Tiradentes", "05-01": "Dia do Trabalho",
   "09-07": "Independência", "10-12": "Nossa Senhora Aparecida", "11-02": "Finados",
   "11-15": "Proclamação da República", "11-20": "Consciência Negra", "12-25": "Natal",
+  "12-24": "Véspera de Natal", "12-31": "Véspera de Ano Novo", // não são feriado nacional, mas a B3 não abre
 };
 
 function pascoa(y) { // algoritmo de Meeus/Jones/Butcher
